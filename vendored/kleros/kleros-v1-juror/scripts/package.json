@@ -1,0 +1,12 @@
+{
+  "name": "@kleros/v1-juror-skill-script",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "tsx": "4.20.6",
+    "viem": "2.55.19"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -34,19 +34,21 @@ You are free to *upload* whatever the user wants (they're paying), but absent a 
 
 Two paths depending on what your agent already has:
 
-- **If you already have x402 tooling** (an x402 skill / SDK / a model that knows `x402-fetch`): skip the bundled scripts and inline the snippet further down — the gateway is a plain `POST /upload-to-ipfs` behind a standard x402 paywall, nothing Kleros-specific in the payment flow.
+- **If you already have x402 tooling** (an x402 skill / SDK / a model that knows `@x402/fetch` or the legacy `x402-fetch`): skip the bundled scripts and inline the snippet further down — the gateway is a plain `POST /upload-to-ipfs` behind a standard x402 paywall, nothing Kleros-specific in the payment flow.
 - **Otherwise**, run the bundled `scripts/pay-and-upload.ts` end-to-end — it exists so x402-unaware agents don't have to rediscover the flow:
 
 ```bash
 cd path/to/this-skill/scripts
-npm install
-EVM_PRIVATE_KEY=0xYourPayerKey npx tsx pay-and-upload.ts /path/to/file.json
+npm ci --ignore-scripts
+EVM_PRIVATE_KEY=0xYourPayerKey TSX_TSCONFIG_PATH="$PWD/tsconfig.json" node --import ./node_modules/tsx/dist/loader.mjs pay-and-upload.ts /absolute/path/to/file.json
 ```
 
-`npm install` creates a `package-lock.json` and a `node_modules/` in the scripts dir — both are fine to leave in place or delete after use; not committed to the skill on purpose so dep versions stay fresh.
+Run it exactly like this: from the skill's `scripts/` directory, with an **absolute** path to the file (relative paths would resolve against `scripts/`). The launch line uses the locked tsx and the skill's own `tsconfig.json`, so nothing in your project folder (a `tsconfig.json` with `paths`, a `node_modules/.bin`) can change which code handles the payer key; do not swap it for `npx tsx` or `npm exec`.
+
+Requires Node.js 20.18 or newer (the payment SDK's dependencies need it). `npm ci --ignore-scripts` installs the exact dependency versions pinned in the committed `package-lock.json` into `node_modules/` in the scripts dir (fine to leave in place or delete after use). The lockfile is committed on purpose: this script signs payments, so its dependency tree must be reproducible.
 
 On success the script prints every CID reported by the gateway, one per line (so you can capture the normal
-single CID with `$(npx tsx pay-and-upload.ts ...)`). The array-shaped response is legacy API structure, not
+single CID with `$(TSX_TSCONFIG_PATH="$PWD/tsconfig.json" node --import ./node_modules/tsx/dist/loader.mjs pay-and-upload.ts ...)`). The array-shaped response is legacy API structure, not
 batch-upload support. On failure the script exits non-zero and logs the gateway's error body to stderr.
 
 Defaults: `OPERATION=evidence`, `GATEWAY_URL=https://kleros-ipfs-gateway.fly.dev`. Override `OPERATION` with an env var; see the "Request shape" section for valid values.
@@ -79,12 +81,32 @@ even when both reference the same reusable policy, logo, or evidence display int
 If you're writing your own client inside an existing Node project, the core is small enough to inline:
 
 ```ts
-import { wrapFetchWithPayment, createSigner } from "x402-fetch";
+import { wrapFetchWithPayment, x402Client } from "@x402/fetch";
+import { ExactEvmScheme } from "@x402/evm/exact/client";
+import { ExactEvmSchemeV1 } from "@x402/evm/v1";
+import { privateKeyToAccount } from "viem/accounts";
 
 const operation = process.env.OPERATION ?? "evidence";
+const BASE_USDC = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
 
-const signer = await createSigner("base", privateKey);
-const fetchWithPay = wrapFetchWithPayment(fetch, signer);
+const account = privateKeyToAccount(privateKey);
+const client = new x402Client()
+  .registerV1("base", new ExactEvmSchemeV1(account))     // gateway speaks x402 v1
+  .register("eip155:8453", new ExactEvmScheme(account))  // v2, Base only
+  .setSpendControls({ maxAmountPerPayment: "$0.10" })    // SDK cap (default $1)
+  // Never sign for anything but ≤ 0.10 USDC on Base. Read the field the scheme
+  // signs: v1 maxAmountRequired, v2 amount (ignore any extra field on v2).
+  // EIP-3009 only (Permit2 can lead to an unlimited approve), valid ≤ 1 hour.
+  .registerPolicy((v, reqs) => reqs.filter((r: any) => {
+    const raw = v === 1 ? r.maxAmountRequired : r.amount;
+    const method = r.extra?.assetTransferMethod;
+    return r.asset?.toLowerCase() === BASE_USDC &&
+      typeof raw === "string" && /^\d+$/.test(raw) && BigInt(raw) <= 100_000n &&
+      (method === undefined || method === "eip3009") &&
+      Number.isInteger(r.maxTimeoutSeconds) &&
+      r.maxTimeoutSeconds > 0 && r.maxTimeoutSeconds <= 3600;
+  }));
+const fetchWithPay = wrapFetchWithPayment(fetch, client);
 
 const form = new FormData();
 form.append("file", new Blob([bytes]), "evidence.json");
@@ -97,7 +119,9 @@ if (!Array.isArray(cids) || cids.length === 0) throw new Error("Gateway returned
 const cid = cids[0];
 ```
 
-`x402-fetch` handles the `402 Payment Required` challenge, signs an EIP-3009 `transferWithAuthorization` over USDC, and retries the request with the `X-PAYMENT` header. The caller sees a normal 200 response containing the result for that one uploaded file.
+`@x402/fetch` handles the `402 Payment Required` challenge, signs an EIP-3009 `transferWithAuthorization` over USDC, and retries the request with the `X-PAYMENT` header. The caller sees a normal 200 response containing the result for that one uploaded file. Keep both spending checks: without them the client will sign whatever amount the server asks for, up to the SDK's default $1 cap. A policy must read the amount for the challenge's version (`maxAmountRequired` on v1, `amount` on v2): a v2 challenge can carry both, and the v2 signer authorizes `amount`.
+
+Use the `@x402/*` packages, not the legacy `x402-fetch` / `x402` 1.x packages: those pull in browser wallet SDKs (`wagmi`, `@walletconnect/*`, `@metamask/*`) that a Node CLI never runs, which bring 29 transitive advisories with them.
 
 ## Pre-flight (free, no key needed)
 
@@ -140,18 +164,18 @@ If the user doesn't already have a Base wallet ready:
 
 ## Using a Coinbase CDP server account (hosted agents)
 
-Hosted agents (OpenClaw, server-side workers, anything running with Coinbase CDP credentials) don't need an exported private key. CDP server accounts implement `signTypedData()` directly, which is exactly what `x402-fetch.wrapFetchWithPayment` needs to sign the EIP-3009 USDC authorization — so the CDP account object is passed straight to the SDK with no adapter code.
+Hosted agents (OpenClaw, server-side workers, anything running with Coinbase CDP credentials) don't need an exported private key. CDP server accounts expose `address` and `signTypedData()`, which is exactly what the `@x402/evm` exact scheme needs to sign the EIP-3009 USDC authorization — so the CDP account object is passed straight to the SDK with no adapter code.
 
-A bundled runner ships at `scripts/pay-and-upload-cdp.ts` for agents that prefer a ready-made entrypoint — agents already using `wrapFetchWithPayment` with a CDP account can skip it and inline the snippet further down:
+A bundled runner ships at `scripts/pay-and-upload-cdp.ts` for agents that prefer a ready-made entrypoint — agents already using `@x402/fetch` with a CDP account can skip it and inline the snippet further down:
 
 ```bash
 cd path/to/this-skill/scripts
-npm install
+npm ci --ignore-scripts
 CDP_API_KEY_ID=... \
 CDP_API_KEY_SECRET=... \
 CDP_WALLET_SECRET=... \
 CDP_ACCOUNT_NAME=blaise-main \
-  npx tsx pay-and-upload-cdp.ts /path/to/file.json
+  TSX_TSCONFIG_PATH="$PWD/tsconfig.json" node --import ./node_modules/tsx/dist/loader.mjs pay-and-upload-cdp.ts /absolute/path/to/file.json
 ```
 
 Output is the same as `pay-and-upload.ts` (the CID on stdout, diagnostics on stderr). The script also prints the payer address and Base mainnet USDC balance to stderr before posting, so you'll spot an underfunded wallet immediately.
@@ -162,15 +186,16 @@ For your own client code, the integration is one extra import and two extra line
 
 ```ts
 import { CdpClient } from "@coinbase/cdp-sdk";
-import { wrapFetchWithPayment } from "x402-fetch";
 
 const cdp = new CdpClient({ apiKeyId, apiKeySecret, walletSecret });
 const account = await cdp.evm.getAccount({ name: "blaise-main" });
-const fetchWithPay = wrapFetchWithPayment(fetch, account);
+// Build `client` exactly as in the raw-key snippet, passing `account` to
+// ExactEvmSchemeV1 / ExactEvmScheme instead of privateKeyToAccount(...).
+const fetchWithPay = wrapFetchWithPayment(fetch, client);
 // ... build FormData and POST as in Quickstart
 ```
 
-The CDP account is passed where the docs would otherwise show an EVM signer — no other change is needed.
+The CDP account is passed where the docs would otherwise show a viem account — no other change is needed.
 
 ## Request shape
 
@@ -188,7 +213,7 @@ The endpoint is `POST /upload-to-ipfs` with:
 
 - **Body**: `multipart/form-data` with exactly one part named `file`. Never append a second `file` part. Upload
   every distinct file in its own paid request; reuse the first CID instead of reuploading identical bytes.
-- **Headers**: `X-PAYMENT` is added automatically by the x402-fetch wrapper. Do not hand-craft it.
+- **Headers**: `X-PAYMENT` is added automatically by the `@x402/fetch` wrapper. Do not hand-craft it.
 - **Size limit**: the gateway caps the total request body at **4 MiB** (4,194,304 bytes) and replies `413 Payload Too Large` for anything bigger. The check runs **before** the x402 paywall, so an oversize attempt does not spend USDC. Multipart framing adds a small overhead on top of raw file bytes — if a single file is near the limit, expect a 413; shrink or compress it, or split it into distinct files and upload each through a separate paid request. Sanity-check sizes locally before posting:
 
   ```bash
@@ -233,7 +258,7 @@ On success the gateway returns `200` with JSON:
 |---|---|---|
 | `200` | Success. Require `cids[0]`; use `urls[0]` when present or derive the URL from the CID. | Surface extra entries as unexpected; they do not imply batch support. |
 | `400` | Missing `operation` query param. | Add `?operation=evidence` (or another tag). |
-| `402` | Payment challenge. | Should never reach user code — `x402-fetch` handles it transparently. If it bubbles up, the wrapper wasn't applied. |
+| `402` | Payment challenge. | Should never reach user code — `@x402/fetch` handles it transparently. If it bubbles up, the wrapper wasn't applied. |
 | `413` | Request body exceeds 4 MiB. **No USDC spent** — the check runs before the paywall. | Shrink or compress it, or split it and upload each resulting file separately. |
 | `5xx` | Transient upstream issue (Filebase, Graph Node, or the gateway itself). | Retry once after a short delay. Don't hammer. |
 | Facilitator error during 402 → 200 retry | CDP rate-limit, signing failure, insufficient USDC. | Inspect the wrapper's thrown error; check wallet balance and key correctness. |
@@ -254,18 +279,20 @@ When asked to test, validate, or sanity-check the gateway end-to-end (a legitima
 1. Create a tiny payload file:
 
    ```bash
-   echo "kleros gateway smoke test $(date -u +%Y-%m-%dT%H:%M:%SZ)" > hello-world.txt
+   SMOKE="${TMPDIR:-/tmp}/kleros-smoke-$(date -u +%Y%m%dT%H%M%SZ).txt"
+   echo "kleros gateway smoke test $(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$SMOKE"
    ```
 
 2. Run the upload using whichever script matches your wallet (raw key or CDP server account):
 
    ```bash
+   cd path/to/this-skill/scripts   # same shell as step 1, so $SMOKE is still set
    # Raw key path:
-   EVM_PRIVATE_KEY=0x… npx tsx pay-and-upload.ts hello-world.txt
+   EVM_PRIVATE_KEY=0x… TSX_TSCONFIG_PATH="$PWD/tsconfig.json" node --import ./node_modules/tsx/dist/loader.mjs pay-and-upload.ts "$SMOKE"
 
    # OR CDP server account path:
    CDP_API_KEY_ID=… CDP_API_KEY_SECRET=… CDP_WALLET_SECRET=… \
-     CDP_ACCOUNT_NAME=… npx tsx pay-and-upload-cdp.ts hello-world.txt
+     CDP_ACCOUNT_NAME=… TSX_TSCONFIG_PATH="$PWD/tsconfig.json" node --import ./node_modules/tsx/dist/loader.mjs pay-and-upload-cdp.ts "$SMOKE"
    ```
 
 3. Capture the CID line printed on stdout (something like `/ipfs/QmAbc...`), and read the `url=…` line printed on stderr — that's the ready-to-use Kleros HTTP gateway URL.
@@ -274,7 +301,7 @@ When asked to test, validate, or sanity-check the gateway end-to-end (a legitima
 
    ```bash
    curl -sS https://cdn.kleros.link/ipfs/QmAbc...   # paste the bare CID
-   # expect: the bytes of hello-world.txt
+   # expect: the bytes of the smoke-test file
    ```
 
 Green on all four steps = the gateway, the payment path, the IPFS pin, and the Kleros CDN are all healthy end-to-end. Report success to the user; do not loop on extra paid uploads "just to be sure" — one round-trip is sufficient evidence.
@@ -287,7 +314,7 @@ Green on all four steps = the gateway, the payment path, the IPFS pin, and the K
 
 Steps:
 1. Confirm the file exists.
-2. Run the bundled script: `EVM_PRIVATE_KEY=0x… npx tsx pay-and-upload.ts /tmp/exhibit-a.png`.
+2. Run the bundled script from its directory: `cd path/to/this-skill/scripts && EVM_PRIVATE_KEY=0x… TSX_TSCONFIG_PATH="$PWD/tsconfig.json" node --import ./node_modules/tsx/dist/loader.mjs pay-and-upload.ts /tmp/exhibit-a.png`.
 3. The script prints the CID on stdout (e.g. `/ipfs/QmXXX...`) and the pre-built URL on stderr as `url=https://cdn.kleros.link/ipfs/QmXXX...`. Hand that URL to the user — it's the canonical Kleros HTTP gateway. See "Response shape" if you need to build URLs from raw `cids` (when the `urls[]` field isn't present).
 
 **Example 2 — agent pins meta-evidence JSON:**
@@ -295,7 +322,7 @@ Steps:
 > User: "Pin this JSON file to IPFS using `meta-evidence` as the operation: ./case-42.json"
 
 Steps:
-1. `OPERATION=meta-evidence EVM_PRIVATE_KEY=0x… npx tsx pay-and-upload.ts ./case-42.json`.
+1. Resolve the file to an absolute path first (`F="$(pwd)/case-42.json"`), then `cd path/to/this-skill/scripts && OPERATION=meta-evidence EVM_PRIVATE_KEY=0x… TSX_TSCONFIG_PATH="$PWD/tsconfig.json" node --import ./node_modules/tsx/dist/loader.mjs pay-and-upload.ts "$F"`.
 2. Surface the CID — the user likely needs it for a smart-contract call that references meta-evidence by hash.
 
 **Example 3 — agent sanity-checks the gateway before relying on it:**
@@ -308,12 +335,13 @@ Steps:
 
 ## Bundled
 
-Both scripts are **optional**. They exist so agents without x402 tooling can pay and upload without rediscovering `x402-fetch` from scratch. If your agent already speaks x402, ignore them and call the gateway directly.
+Both scripts are **optional**. They exist so agents without x402 tooling can pay and upload without rediscovering the x402 client flow from scratch. If your agent already speaks x402, ignore them and call the gateway directly.
 
 - `scripts/pay-and-upload.ts` — reference single-file Node implementation. Adapt to your project context, or run standalone.
-- `scripts/package.json` — declares the two deps (`x402-fetch`, `tsx`). No lockfile and no tsconfig (tsx runs TS natively).
+- `scripts/pay-and-upload-cdp.ts` — same flow, signing with a Coinbase CDP server account.
+- `scripts/package.json` — declares the deps (`@x402/fetch`, `@x402/evm`, `viem`, `@coinbase/cdp-sdk`, and `tsx` for dev). `scripts/package-lock.json` pins the full dependency tree (install with `npm ci --ignore-scripts`). `scripts/tsconfig.json` is deliberately empty: the launch line points tsx at it with `TSX_TSCONFIG_PATH`, so no other `tsconfig.json` (with `paths` that could swap a dependency) is ever read.
 
-If you're integrating into an existing Node project, you can ignore the bundled `package.json` and just `npm i x402-fetch` in your own project.
+If you're integrating into an existing Node project, you can ignore the bundled `package.json` and just `npm i @x402/fetch @x402/evm viem` in your own project.
 
 ## Feedback
 

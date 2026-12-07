@@ -3,10 +3,15 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@coinbase/cdp-sdk": "^1.29.0",
-    "x402-fetch": "^1.2.0"
+    "@coinbase/cdp-sdk": "^1.60.0",
+    "@x402/evm": "^2.29.0",
+    "@x402/fetch": "^2.29.0",
+    "viem": "^2.48.11"
   },
   "devDependencies": {
     "tsx": "^4.19.0"
+  },
+  "engines": {
+    "node": ">=20.18"
   }
 }

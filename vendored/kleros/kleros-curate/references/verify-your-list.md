@@ -6,6 +6,8 @@ become visible and verified in the Curate frontend. The verification registries 
 networks are `LightGeneralizedTCR`, so this is a narrow overlay on the standard Light Curate submission
 workflow, not a separate contract flavor.
 
+The Curate frontend labels Light Curate lists "Standard" lists: a "Standard list" is an LGTCR.
+
 List verification is recommended for public registries. Skip it only when the registry is intentionally
 private or stealth.
 
@@ -13,11 +15,15 @@ private or stealth.
 
 | Network | Chain ID | Verification registry | Event scan start block |
 |---------|---------:|-----------------------|-----------------------:|
-| Ethereum Mainnet | `1` | `0xB79B610bB8E5E26e5b93b8d45Cdb34858AfEb190` | `25531707` |
-| Gnosis Chain | `100` | `0x2418D887d0d0Fe03b793A6aF4321fa488226A0b5` | `47081664` |
+| Ethereum Mainnet | `1` | `0x2aCF59a420cA888f46d46974f62570F8a38Cd4Da` | `25641005` |
+| Gnosis Chain | `100` | `0x5F688a4bac5E2787Ef1d9de325831E537eE4CfFa` | `49311754` |
 | Sepolia | `11155111` | `0xD965Ce430afE0423Ff19A5eb08F7C5722EFabCaF` | `4049205` |
 
 Select one complete row by chain ID. Never mix an address or scan start block from another row.
+
+Gnosis Chain's former verification registry, `0x2418D887d0d0Fe03b793A6aF4321fa488226A0b5`, was replaced
+on 17 Nov 2026. It still accepts submissions onchain, but a registry listed there is not verified in the
+Curate frontend: never submit to it.
 
 Keep these roles distinct throughout the workflow:
 

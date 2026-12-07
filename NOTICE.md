@@ -27,7 +27,7 @@ the Internet Court–authored parts (the root `SKILL.md` router and
 | humanode | [https://agentlink.id/skill.md](https://agentlink.id/skill.md) | LicenseRef-Permission | Copyright (c) 2026 Humanode | humanode-agentlink |
 | intelligent-oracle | [https://www.intelligentoracle.com/skill.md](https://www.intelligentoracle.com/skill.md) | MIT | Copyright (c) 2026 GenLayer / Internet Court Consortium | intelligent-oracle |
 | jupiter | [jup-ag/agent-skills](https://github.com/jup-ag/agent-skills) | MIT | Copyright (c) 2026 | integrating-jupiter, jupiter-lend, jupiter-swap-migration, jupiter-vrfd |
-| kleros | [kleros/kleros-skills](https://github.com/kleros/kleros-skills) | MIT | Copyright (c) 2026 Kleros | kleros-curate, kleros-ipfs-upload |
+| kleros | [kleros/kleros-skills](https://github.com/kleros/kleros-skills) | MIT | Copyright (c) 2026 Kleros | kleros-create-dispute, kleros-curate, kleros-ipfs-upload, kleros-v1-create-dispute, kleros-v1-juror |
 | lifi | [lifinance/lifi-agent-skills](https://github.com/lifinance/lifi-agent-skills) | Apache-2.0 | Copyright (c) 2026 LI.FI | lifi, lifi-stablecoin-swap |
 | magicblock | [magicblock-labs/magicblock-dev-skill](https://github.com/magicblock-labs/magicblock-dev-skill) | MIT | Copyright (c) 2026 | magicblock-dev |
 | metamask | [metamask/skills](https://github.com/metamask/skills) | MIT | Copyright (c) 2026 MetaMask | smart-accounts-kit |
