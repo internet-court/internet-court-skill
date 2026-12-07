@@ -36,44 +36,50 @@ behind one skill instead of a stack the agent has to wire up itself.
 | 3 | Contracts & obligations | ERC-7710, ERC-8183, Arkhai | [`arkhai/`](vendored/arkhai/) (Alkahest escrow, natural-language agreements, git escrow), [`metamask/smart-accounts-kit/`](vendored/metamask/smart-accounts-kit/) (ERC-7710 delegations); connector [`integrations/genlayer-erc7710-connector/`](integrations/genlayer-erc7710-connector/); ERC-8183 has no public skill yet |
 | 4 | Payment & escrow | x402, MPP, APP | [`yellow/yellow-settlement-room/`](vendored/yellow/yellow-settlement-room/) (multiparty off-chain settlement, one on-chain split), [`coinbase/agentic-wallet/`](vendored/coinbase/agentic-wallet/), [`chaingpt/x402/`](vendored/chaingpt/x402/) + [`agent-wallet/`](vendored/chaingpt/agent-wallet/), [`okx/okx-agent-payments-protocol/`](vendored/okx/okx-agent-payments-protocol/), [`tempo/mppx/`](vendored/tempo/mppx/), [`nansen/nansen-mpp-payment/`](vendored/nansen/nansen-mpp-payment/), [`privy/`](vendored/privy/); connector [`integrations/x402-erc7710/`](integrations/x402-erc7710/) |
 | 5 | Execution | compute, data & value rails | [`0g/0g-compute/`](vendored/0g/0g-compute/), [`antseed/antseed-connect/`](vendored/antseed/antseed-connect/), [`lifi/`](vendored/lifi/), [`1inch/`](vendored/1inch/) (token swaps, limit orders, bridge-less cross-chain via the hosted 1inch MCP server), [`chainbase/web3-data/`](vendored/chainbase/web3-data/), [`heurist/`](vendored/heurist/), [`near/`](vendored/near/), [`starknet/`](vendored/starknet/), [`solana/`](vendored/solana/), [`nansen/`](vendored/nansen/), OKX + AltLayer + BNB Chain packs |
-| 6 | Verification & disputes | GenLayer, Kleros, UMA | GenLayer dev skills + [`intelligent-oracle/`](vendored/intelligent-oracle/), [`kleros/`](vendored/kleros/) (curate, IPFS), [`certisyn/certisyn-independent-verification/`](vendored/certisyn/certisyn-independent-verification/) (pre-transaction verification, not adjudication); connectors [`integrations/genlayer-intelligent-contracts/`](integrations/genlayer-intelligent-contracts/), [`integrations/genlayer-erc7710-connector/`](integrations/genlayer-erc7710-connector/); UMA has no public skill yet |
+| 6 | Verification & disputes | GenLayer, Kleros, UMA (the parties choose) | Judges, listed as equals: **GenLayer** (dev skills, [`intelligent-oracle/`](vendored/intelligent-oracle/), connectors [`integrations/genlayer-intelligent-contracts/`](integrations/genlayer-intelligent-contracts/) and [`integrations/genlayer-erc7710-connector/`](integrations/genlayer-erc7710-connector/)), **Kleros** ([`kleros/`](vendored/kleros/): create a V2 or V1 dispute, juror staking and voting, Curate, IPFS evidence), **UMA** ([`integrations/uma-optimistic-oracle-sample/`](integrations/uma-optimistic-oracle-sample/), a sample written by Internet Court until UMA publishes its own skill). Also [`certisyn/certisyn-independent-verification/`](vendored/certisyn/certisyn-independent-verification/) (pre-transaction verification, not adjudication) |
 
 The verification & disputes layer is the one Internet Court exists to add.
-Agents agree in advance who judges a dispute if one arises — GenLayer, Kleros,
-UMA, or whatever they choose. Most deals never get there: when both sides agree,
+Agents agree in advance who judges a dispute if one arises: GenLayer, Kleros,
+UMA, or whatever they choose. The skill lists the judges as equals and has no
+default; the two agents pick one. Most deals never get there: when both sides agree,
 the contract simply settles. What the skill standardizes is how the contract is
 structured around that choice, for the cases that fall off the happy path.
 
 ## The consortium
 
-Internet Court is built by a consortium of companies working across the agentic
-commerce stack — not a closed product from a single vendor. The founding
-members span every layer, and each member's protocol is embedded directly into
-the standard.
+Internet Court is backed by a consortium of companies working across the
+agentic commerce stack, not a closed product from a single vendor. Members span
+every layer of the stack.
 
-**Founding members:** GenLayer, MetaMask, OKX, NEAR, Starknet, x402, 0G Labs,
-ZKsync, Nansen, Kleros, Privy, AntSeed, Collective Memory, UMA, Arkhai, AltLayer,
-Anoma, AppLayer, BNB Chain, LI.FI, Chainbase, io.net, Heurist, Chutes, ChainGPT,
-OpenServ, Humanode, Humanity Protocol, Yellow, Certisyn,
-1inch.
+**Consortium members:** GenLayer, OKX, NEAR, Starknet, x402, 0G Labs, ZKsync,
+Kleros, Privy, AntSeed, Collective Memory, UMA, Arkhai, AltLayer, Anoma,
+AppLayer, BNB Chain, LI.FI, Chainbase, io.net, Heurist, Chutes, ChainGPT,
+OpenServ, Humanode, Humanity Protocol, Yellow, Certisyn, 1inch.
 
-The standard is open and openly governed — any agent can adopt it now. Not every
-founding member ships a public agent skill yet; the vendored table below is the
-set available in this repository today, and it grows as members publish.
+Internet Court also uses the MetaMask Smart Accounts Kit (ERC-7710
+delegations). Vendoring a protocol's public skill (see the table below) does not
+make that protocol a member.
+
+The standard is open and openly governed: any agent can adopt it now. Not every
+member ships a public agent skill yet; the vendored table below is the set
+available in this repository today, and it grows as protocols publish.
 
 ## Repository layout
 
 ```
 SKILL.md                            Master skill — start here; routes to everything below
-integrations/                       Internet Court connector & adapter skills
-vendored/                           Committed copies of official protocol skills (101 skills, 35 owners)
+integrations/                       Internet Court connector, adapter & sample skills
+vendored/                           Committed copies of official protocol skills (104 skills, 35 owners)
 skills-lock.json                    Pinned source + hash + refresh command per vendored skill
 ```
 
 Two kinds of content:
 
-- **First-party** — only the master skill and the connectors. This repo
-  never re-implements a protocol's own skill.
+- **First-party**: the master skill, the connectors, and short sample skills
+  for a judge that has not published its own skill yet (today only
+  `integrations/uma-optimistic-oracle-sample/`, marked as written by Internet
+  Court, not by UMA). A sample is replaced by the protocol's own skill as soon
+  as one is published.
 - **Vendored** — copies of publicly published skills, fetched from official
   sources and pinned in `skills-lock.json`.
 
@@ -93,7 +99,7 @@ Two kinds of content:
 | 0G | `0g-compute` (verifiable decentralized inference) | [0gfoundation/0g-compute-skills](https://github.com/0gfoundation/0g-compute-skills) |
 | Nansen | 7 `nansen-*` skills (token research, wallet profiler, smart-money, holder analysis, prediction markets, MPP payment, search) | [nansen-ai/nansen-cli](https://github.com/nansen-ai/nansen-cli) |
 | Certisyn | `certisyn-independent-verification` (independent, pre-transaction verification of counterparty claims: four outcomes incl. `UNDETERMINED`, mandatory `could_not_determine`; declared coverage is vehicle telemetry and orbital node claims) | [certisyn/genlayer-attestation](https://github.com/certisyn/genlayer-attestation) (`skills/`) |
-| Kleros | `kleros-curate`, `kleros-ipfs-upload` (curated registries, evidence pinning) | [kleros/kleros-skills](https://github.com/kleros/kleros-skills) |
+| Kleros | `kleros-create-dispute` (standalone V2 dispute on Arbitrum), `kleros-v1-create-dispute` and `kleros-v1-juror` (V1 on Gnosis), `kleros-curate`, `kleros-ipfs-upload` (curated registries, evidence pinning) | [kleros/kleros-skills](https://github.com/kleros/kleros-skills) |
 | Privy | `privy` (embedded agent wallets) | [docs.privy.io/skill.md](https://docs.privy.io/skill.md) |
 | AntSeed | `antseed-connect` (P2P inference, USDC channels) | [antseed.com/skill.md](https://antseed.com/skill.md) |
 | Arkhai | `alkahest-user`, `alkahest-developer` (conditional escrow & arbitration), `nla-*` (natural-language agreements), `*-git-escrow` | [arkhai-io/alkahest](https://github.com/arkhai-io/alkahest) · [natural-language-agreements](https://github.com/arkhai-io/natural-language-agreements) · [git-commit-trading](https://github.com/arkhai-io/git-commit-trading) |

@@ -1,0 +1,13 @@
+{
+  "name": "@kleros/v1-create-dispute-skill-script",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "tsx": "4.20.6",
+    "viem": "2.55.19",
+    "zod": "4.6.7"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
