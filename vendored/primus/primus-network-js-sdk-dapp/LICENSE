@@ -1,0 +1,38 @@
+NO LICENSE — all rights reserved by the original author.
+
+This skill is redistributed by the Internet Court skill package from
+its upstream source:
+
+    primus-labs/skills
+
+That upstream project publishes NO license file and states no license
+terms. No open-source license is granted or implied by this copy, and
+the Internet Court package asserts no rights over it. Copyright remains
+entirely with the original author:
+
+    Copyright (c) Primus Labs
+
+The author may impose any terms they choose. Refer to the upstream
+source above as the authoritative original; this copy is provided for
+reference and may be out of date.
+
+Basis for inclusion:
+
+primus-labs/skills publishes no LICENSE or COPYING file at the root or in
+any skill folder, and no SKILL.md states a license. Two folders (binance-
+verifiable-skills, onchainos-verifiable-skills) carry "license": "ISC" in
+package.json next to an empty "author", which is the npm init default; it
+is recorded here but NOT treated as a grant, since no ISC text or
+copyright line was published. Primus Labs announced its partnership with
+Internet Court publicly on 2026-12-07
+(x.com/primus_labs/status/2129834415300002105, quoting
+x.com/courtofinternet/status/2129833287988469943). That announcement is
+not a licence either. This copy is included on the strength of the skills
+being published publicly by Primus for agents to install and of that
+partnership, and is removed immediately on Primus's request. Internet
+Court has asked Primus to add a licence.
+
+If you are the copyright holder and want this copy removed, renamed,
+or placed under stated terms, open an issue at
+https://github.com/internet-court/internet-court-skill and it will be
+actioned. Removal requests are honoured without argument.

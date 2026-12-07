@@ -38,6 +38,7 @@ the Internet Court–authored parts (the root `SKILL.md` router and
 | okx | [okx/onchainos-skills](https://github.com/okx/onchainos-skills) | MIT | Copyright (c) 2026 OKX | okx-activity, okx-agent-payments-protocol, okx-agentic-wallet, okx-ai, okx-dapp-discovery, okx-defi, okx-dex-market, okx-growth-competition, okx-guide |
 | openserv | [openserv-labs/skills](https://github.com/openserv-labs/skills) | MIT | Copyright (c) 2026 OpenServ | openserv-agent-sdk, openserv-client, openserv-ideaboard-api, openserv-launch, openserv-multi-agent-workflows |
 | pnp | [pnp-protocol/solana-skill](https://github.com/pnp-protocol/solana-skill) | LicenseRef-NoLicense | Copyright (c) the PNP Protocol authors | pnp-solana |
+| primus | [primus-labs/skills](https://github.com/primus-labs/skills) | LicenseRef-NoLicense | Copyright (c) Primus Labs | binance-verifiable-skills, onchainos-verifiable-skills, primus-network-core-sdk, primus-network-js-sdk-dapp, primus-zktls-core-sdk, primus-zktls-js-sdk-dapp, web-template-capture |
 | privy | [https://docs.privy.io/skill.md](https://docs.privy.io/skill.md) | LicenseRef-Permission | Copyright (c) 2026 Privy | privy |
 | quicknode | [quiknode-labs/blockchain-skills](https://github.com/quiknode-labs/blockchain-skills) | MIT | Copyright (c) 2026 QuikNode Inc. | quicknode-skill |
 | sendaifun | [sendaifun/skills](https://github.com/sendaifun/skills) | Apache-2.0 | the copyright owner that is granting the License. | birdeye, debridge, glam, helius, metengine, pyth, solana-agent-kit, squads, switchboard |

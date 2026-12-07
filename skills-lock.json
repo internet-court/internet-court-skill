@@ -310,6 +310,21 @@
       "licenseFile": "LICENSE",
       "licenseHolder": "Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>"
     },
+    "binance-verifiable-skills": {
+      "owner": "primus",
+      "source": "primus-labs/skills",
+      "sourceType": "github",
+      "fetch": "git",
+      "sourceCommit": "a954af9b7975f85cf420c627202b07cd533029ca",
+      "skillPath": "binance-verifiable-skills",
+      "entryFile": "README.md",
+      "vendoredPath": "vendored/primus/binance-verifiable-skills",
+      "computedHash": "2d23a9e408a80a7644a91e7434faac98ff82fa87cd7b571b8d1131835ce58722",
+      "fetchedAt": "2026-12-07",
+      "license": "LicenseRef-NoLicense",
+      "licenseFile": "LICENSE",
+      "licenseHolder": "Copyright (c) Primus Labs"
+    },
     "birdeye": {
       "owner": "sendaifun",
       "source": "sendaifun/skills",
@@ -1206,6 +1221,21 @@
       "licenseFile": "LICENSE",
       "licenseHolder": "Copyright (c) 2026 OKX"
     },
+    "onchainos-verifiable-skills": {
+      "owner": "primus",
+      "source": "primus-labs/skills",
+      "sourceType": "github",
+      "fetch": "git",
+      "sourceCommit": "a954af9b7975f85cf420c627202b07cd533029ca",
+      "skillPath": "onchainos-verifiable-skills",
+      "entryFile": "README.md",
+      "vendoredPath": "vendored/primus/onchainos-verifiable-skills",
+      "computedHash": "71e00971ebe0fa31e0523c2af1090ae893654e41b32dcd2f89a8f6c699e319ae",
+      "fetchedAt": "2026-12-07",
+      "license": "LicenseRef-NoLicense",
+      "licenseFile": "LICENSE",
+      "licenseHolder": "Copyright (c) Primus Labs"
+    },
     "openserv-agent-sdk": {
       "owner": "openserv",
       "source": "openserv-labs/skills",
@@ -1295,6 +1325,66 @@
       "license": "LicenseRef-NoLicense",
       "licenseFile": "LICENSE",
       "licenseHolder": "Copyright (c) the PNP Protocol authors"
+    },
+    "primus-network-core-sdk": {
+      "owner": "primus",
+      "source": "primus-labs/skills",
+      "sourceType": "github",
+      "fetch": "git",
+      "sourceCommit": "a954af9b7975f85cf420c627202b07cd533029ca",
+      "skillPath": "primus-network-core-sdk",
+      "entryFile": "SKILL.md",
+      "vendoredPath": "vendored/primus/primus-network-core-sdk",
+      "computedHash": "b24f6038397c2a634120fbd7e1054e121c56e3c96485621011368bfb9bdf8f06",
+      "fetchedAt": "2026-12-07",
+      "license": "LicenseRef-NoLicense",
+      "licenseFile": "LICENSE",
+      "licenseHolder": "Copyright (c) Primus Labs"
+    },
+    "primus-network-js-sdk-dapp": {
+      "owner": "primus",
+      "source": "primus-labs/skills",
+      "sourceType": "github",
+      "fetch": "git",
+      "sourceCommit": "a954af9b7975f85cf420c627202b07cd533029ca",
+      "skillPath": "primus-network-js-sdk-dapp",
+      "entryFile": "SKILL.md",
+      "vendoredPath": "vendored/primus/primus-network-js-sdk-dapp",
+      "computedHash": "50a5de9c3d99f1d0ead27e35cffa81638218d97846c869a5be20b98fe1816b1c",
+      "fetchedAt": "2026-12-07",
+      "license": "LicenseRef-NoLicense",
+      "licenseFile": "LICENSE",
+      "licenseHolder": "Copyright (c) Primus Labs"
+    },
+    "primus-zktls-core-sdk": {
+      "owner": "primus",
+      "source": "primus-labs/skills",
+      "sourceType": "github",
+      "fetch": "git",
+      "sourceCommit": "a954af9b7975f85cf420c627202b07cd533029ca",
+      "skillPath": "primus-zktls-core-sdk",
+      "entryFile": "SKILL.md",
+      "vendoredPath": "vendored/primus/primus-zktls-core-sdk",
+      "computedHash": "6313c96945071c85d9a660007166a7b7ccf2910a52808b667833415eae8ad1f2",
+      "fetchedAt": "2026-12-07",
+      "license": "LicenseRef-NoLicense",
+      "licenseFile": "LICENSE",
+      "licenseHolder": "Copyright (c) Primus Labs"
+    },
+    "primus-zktls-js-sdk-dapp": {
+      "owner": "primus",
+      "source": "primus-labs/skills",
+      "sourceType": "github",
+      "fetch": "git",
+      "sourceCommit": "a954af9b7975f85cf420c627202b07cd533029ca",
+      "skillPath": "primus-zktls-js-sdk-dapp",
+      "entryFile": "SKILL.md",
+      "vendoredPath": "vendored/primus/primus-zktls-js-sdk-dapp",
+      "computedHash": "83789733438fc32b938571830973cd7bbfc89a8f4a15175962a8d9cb55010f8a",
+      "fetchedAt": "2026-12-07",
+      "license": "LicenseRef-NoLicense",
+      "licenseFile": "LICENSE",
+      "licenseHolder": "Copyright (c) Primus Labs"
     },
     "privy": {
       "owner": "privy",
@@ -1489,6 +1579,21 @@
       "license": "MIT",
       "licenseFile": "LICENSE",
       "licenseHolder": "Copyright (c) 2026 ChainGPT"
+    },
+    "web-template-capture": {
+      "owner": "primus",
+      "source": "primus-labs/skills",
+      "sourceType": "github",
+      "fetch": "git",
+      "sourceCommit": "a954af9b7975f85cf420c627202b07cd533029ca",
+      "skillPath": "web-template-capture",
+      "entryFile": "SKILL.md",
+      "vendoredPath": "vendored/primus/web-template-capture",
+      "computedHash": "bb47047afaca0aaafed8cb8f0ad6c6a003c27681ce599b29db326b8822bdfbcf",
+      "fetchedAt": "2026-12-07",
+      "license": "LicenseRef-NoLicense",
+      "licenseFile": "LICENSE",
+      "licenseHolder": "Copyright (c) Primus Labs"
     },
     "web3-data": {
       "owner": "chainbase",
