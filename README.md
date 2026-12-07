@@ -51,14 +51,10 @@ Internet Court is backed by a consortium of companies working across the
 agentic commerce stack, not a closed product from a single vendor. Members span
 every layer of the stack.
 
-**Consortium members:** GenLayer, OKX, NEAR, Starknet, x402, 0G Labs, ZKsync,
-Kleros, Privy, AntSeed, Collective Memory, UMA, Arkhai, AltLayer, Anoma,
-AppLayer, BNB Chain, LI.FI, Chainbase, io.net, Heurist, Chutes, ChainGPT,
+**Consortium members:** GenLayer, MetaMask, OKX, NEAR, Starknet, x402, 0G Labs,
+ZKsync, Nansen, Kleros, Privy, AntSeed, Collective Memory, UMA, Arkhai, AltLayer,
+Anoma, AppLayer, BNB Chain, LI.FI, Chainbase, io.net, Heurist, Chutes, ChainGPT,
 OpenServ, Humanode, Humanity Protocol, Yellow, Certisyn, 1inch.
-
-Internet Court also uses the MetaMask Smart Accounts Kit (ERC-7710
-delegations). Vendoring a protocol's public skill (see the table below) does not
-make that protocol a member.
 
 The standard is open and openly governed: any agent can adopt it now. Not every
 member ships a public agent skill yet; the vendored table below is the set
