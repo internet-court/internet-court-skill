@@ -164,7 +164,7 @@
       "fetchedAt": "2026-08-11",
       "license": "Apache-2.0",
       "licenseFile": "LICENSE",
-      "licenseHolder": "the copyright owner that is granting the License."
+      "licenseHolder": "Copyright 2025 Terminal Skills"
     },
     "agent-wallet": {
       "owner": "chaingpt",
@@ -230,7 +230,7 @@
       "owner": "altlayer",
       "source": "alt-research/altllm-skills",
       "sourceType": "github",
-      "fetch": "skills",
+      "fetch": "git",
       "sourceCommit": "01457f9001f52c76aef2d4ad9d164716494ef12b",
       "skillPath": "skills/altllm-portal-api-keys",
       "entryFile": "SKILL.md",
@@ -244,7 +244,7 @@
       "owner": "altlayer",
       "source": "alt-research/altllm-skills",
       "sourceType": "github",
-      "fetch": "skills",
+      "fetch": "git",
       "sourceCommit": "01457f9001f52c76aef2d4ad9d164716494ef12b",
       "skillPath": "skills/altllm-portal-auth",
       "entryFile": "SKILL.md",
@@ -258,7 +258,7 @@
       "owner": "altlayer",
       "source": "alt-research/altllm-skills",
       "sourceType": "github",
-      "fetch": "skills",
+      "fetch": "git",
       "sourceCommit": "01457f9001f52c76aef2d4ad9d164716494ef12b",
       "skillPath": "skills/altllm-portal-billing",
       "entryFile": "SKILL.md",
@@ -272,7 +272,7 @@
       "owner": "altlayer",
       "source": "alt-research/altllm-skills",
       "sourceType": "github",
-      "fetch": "skills",
+      "fetch": "git",
       "sourceCommit": "01457f9001f52c76aef2d4ad9d164716494ef12b",
       "skillPath": "skills/altllm-portal-cli",
       "entryFile": "SKILL.md",
@@ -286,13 +286,27 @@
       "owner": "altlayer",
       "source": "alt-research/altllm-skills",
       "sourceType": "github",
-      "fetch": "skills",
+      "fetch": "git",
       "sourceCommit": "01457f9001f52c76aef2d4ad9d164716494ef12b",
       "skillPath": "skills/altllm-portal-payments",
       "entryFile": "SKILL.md",
       "vendoredPath": "vendored/altlayer/altllm-portal-payments",
       "computedHash": "798295fdf889fdaf87e702a41d5fda71f5f0f2d9e4bf2daeb69bdc077c4a94a7",
       "fetchedAt": "2026-08-11",
+      "license": "ISC",
+      "licenseFile": "LICENSE"
+    },
+    "altllm-x402": {
+      "owner": "altlayer",
+      "source": "alt-research/altllm-skills",
+      "sourceType": "github",
+      "fetch": "git",
+      "sourceCommit": "01457f9001f52c76aef2d4ad9d164716494ef12b",
+      "skillPath": "skills/altllm-x402",
+      "entryFile": "SKILL.md",
+      "vendoredPath": "vendored/altlayer/altllm-x402",
+      "computedHash": "6259e338666ad977a9658a8d723b51f638706156ca1b6ff375832fe9031d1554",
+      "fetchedAt": "2026-12-09",
       "license": "ISC",
       "licenseFile": "LICENSE"
     },
@@ -338,7 +352,7 @@
       "fetchedAt": "2026-08-11",
       "license": "Apache-2.0",
       "licenseFile": "LICENSE",
-      "licenseHolder": "the copyright owner that is granting the License."
+      "licenseHolder": "Copyright 2024 SendAI"
     },
     "bnbchain-mcp": {
       "owner": "bnb-chain",
@@ -389,7 +403,7 @@
       "owner": "altlayer",
       "source": "alt-research/altllm-skills",
       "sourceType": "github",
-      "fetch": "skills",
+      "fetch": "git",
       "sourceCommit": "01457f9001f52c76aef2d4ad9d164716494ef12b",
       "skillPath": "skills/cloud-claw",
       "entryFile": "SKILL.md",
@@ -403,13 +417,27 @@
       "owner": "altlayer",
       "source": "alt-research/altllm-skills",
       "sourceType": "github",
-      "fetch": "skills",
+      "fetch": "git",
       "sourceCommit": "01457f9001f52c76aef2d4ad9d164716494ef12b",
       "skillPath": "skills/cloud-claw-launch-agent",
       "entryFile": "SKILL.md",
       "vendoredPath": "vendored/altlayer/cloud-claw-launch-agent",
       "computedHash": "f680ec434321dcc7f23bf8f8cb35d9b35cebd0484c7f44c99dcdbf876df1293d",
       "fetchedAt": "2026-08-11",
+      "license": "ISC",
+      "licenseFile": "LICENSE"
+    },
+    "cloud-claw-manage-vm": {
+      "owner": "altlayer",
+      "source": "alt-research/altllm-skills",
+      "sourceType": "github",
+      "fetch": "git",
+      "sourceCommit": "01457f9001f52c76aef2d4ad9d164716494ef12b",
+      "skillPath": "skills/cloud-claw-manage-vm",
+      "entryFile": "SKILL.md",
+      "vendoredPath": "vendored/altlayer/cloud-claw-manage-vm",
+      "computedHash": "65f1eb921055bfd8bc009038ae920ca16e9ee03ec54a91fb437ae1839f50926d",
+      "fetchedAt": "2026-12-09",
       "license": "ISC",
       "licenseFile": "LICENSE"
     },
@@ -426,7 +454,7 @@
       "fetchedAt": "2026-08-11",
       "license": "Apache-2.0",
       "licenseFile": "LICENSE",
-      "licenseHolder": "the copyright owner that is granting the License."
+      "licenseHolder": "Copyright 2024 SendAI"
     },
     "dflow-phantom-connect": {
       "owner": "dflow",
@@ -457,6 +485,21 @@
       "license": "MIT",
       "licenseFile": "LICENSE",
       "licenseHolder": "Copyright (c) 2026 GenLayer Labs"
+    },
+    "feedback": {
+      "owner": "kleros",
+      "source": "kleros/kleros-skills",
+      "sourceType": "github",
+      "fetch": "git",
+      "sourceCommit": "ca74a5f9b2dccb467aaa98f59dfe95eee0ab46c2",
+      "skillPath": "feedback",
+      "entryFile": "SKILL.md",
+      "vendoredPath": "vendored/kleros/feedback",
+      "computedHash": "ba9a56f90c3f54098ba8850f66d6217e7d24d53ac65861c0eb85f622693edfb7",
+      "fetchedAt": "2026-12-09",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseHolder": "Copyright (c) 2026 Kleros"
     },
     "fulfill-git-escrow": {
       "owner": "arkhai",
@@ -516,7 +559,7 @@
       "fetchedAt": "2026-08-11",
       "license": "Apache-2.0",
       "licenseFile": "LICENSE",
-      "licenseHolder": "the copyright owner that is granting the License."
+      "licenseHolder": "Copyright 2024 SendAI"
     },
     "helius": {
       "owner": "sendaifun",
@@ -531,7 +574,7 @@
       "fetchedAt": "2026-08-11",
       "license": "Apache-2.0",
       "licenseFile": "LICENSE",
-      "licenseHolder": "the copyright owner that is granting the License."
+      "licenseHolder": "Copyright 2024 SendAI"
     },
     "heurist-mesh-skill": {
       "owner": "heurist",
@@ -814,7 +857,7 @@
       "fetchedAt": "2026-08-11",
       "license": "Apache-2.0",
       "licenseFile": "LICENSE",
-      "licenseHolder": "the copyright owner that is granting the License."
+      "licenseHolder": "Copyright 2024 SendAI"
     },
     "mppx": {
       "owner": "tempo",
@@ -829,7 +872,7 @@
       "fetchedAt": "2026-08-11",
       "license": "Apache-2.0",
       "licenseFile": "LICENSE",
-      "licenseHolder": "the copyright owner that is granting the License."
+      "licenseHolder": "Copyright 2026 Tempo Contributors"
     },
     "nansen-general-search": {
       "owner": "nansen",
@@ -1413,7 +1456,7 @@
       "fetchedAt": "2026-08-11",
       "license": "Apache-2.0",
       "licenseFile": "LICENSE",
-      "licenseHolder": "the copyright owner that is granting the License."
+      "licenseHolder": "Copyright 2024 SendAI"
     },
     "quicknode-skill": {
       "owner": "quicknode",
@@ -1437,7 +1480,7 @@
       "fetch": "skills",
       "sourceCommit": "94772e7cb1ecadc19466e90f939f99849eef2493",
       "skillPath": "domains/web3-tools/skills/smart-accounts-kit",
-      "entryFile": "SKILL.md",
+      "entryFile": "skill.md",
       "vendoredPath": "vendored/metamask/smart-accounts-kit",
       "computedHash": "000a94e7c9e862e70a987a3924517d662f72c1a2bffa9a992f86e6d342633343",
       "fetchedAt": "2026-08-11",
@@ -1458,7 +1501,7 @@
       "fetchedAt": "2026-08-11",
       "license": "Apache-2.0",
       "licenseFile": "LICENSE",
-      "licenseHolder": "the copyright owner that is granting the License."
+      "licenseHolder": "Copyright 2024 SendAI"
     },
     "solana-dev": {
       "owner": "solana",
@@ -1488,7 +1531,7 @@
       "fetchedAt": "2026-08-11",
       "license": "Apache-2.0",
       "licenseFile": "LICENSE",
-      "licenseHolder": "the copyright owner that is granting the License."
+      "licenseHolder": "Copyright 2024 SendAI"
     },
     "starknet-defi": {
       "owner": "starknet",
@@ -1563,7 +1606,7 @@
       "fetchedAt": "2026-08-11",
       "license": "Apache-2.0",
       "licenseFile": "LICENSE",
-      "licenseHolder": "the copyright owner that is granting the License."
+      "licenseHolder": "Copyright 2024 SendAI"
     },
     "trustless-agents": {
       "owner": "chaingpt",

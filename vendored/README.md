@@ -1,10 +1,10 @@
 # Vendored Skills
 
 Committed copies of publicly published agent skills, fetched from their
-official sources and pinned in `../skills-lock.json` (source, path, hash,
-fetch date, refresh command). Never edit these by hand — refresh from
-upstream with the lock file's `refreshCommand` and update the hash
-(workflow in `../CLAUDE.md`).
+official sources and pinned in `../skills-lock.json` (source, upstream
+commit, path, SHA-256 of the entry file, fetch date, license). Never edit these
+by hand: each copy is regenerated from its upstream source at release time, and
+a fix to a vendored skill belongs with its upstream publisher.
 
 Skills are grouped by owner: each one lives at `vendored/<owner>/<skill>/`,
 where `<owner>` is the publishing company or protocol.
@@ -17,9 +17,9 @@ where `<owner>` is the publishing company or protocol.
 | Intelligent Oracle (`intelligent-oracle/`) | `intelligent-oracle/` — web-evidence prediction markets (refetch the canonical URL before schema-sensitive work) | [intelligentoracle.com/skill.md](https://www.intelligentoracle.com/skill.md) |
 | Arkhai (`arkhai/`) | `alkahest-user/` — EAS-based conditional escrow with arbiters | [arkhai-io/alkahest](https://github.com/arkhai-io/alkahest) |
 | BNB Chain (`bnb-chain/`) | `bnbchain-mcp/` — chain ops, ERC-8004 registration, Greenfield storage | [bnb-chain/bnbchain-skills](https://github.com/bnb-chain/bnbchain-skills) |
-| OKX OnchainOS (`okx/`) | 23 `okx-*` skills — `okx-agent-payments-protocol` (unified x402/MPP/a2a-pay), DEX swap/market/strategy, agentic wallet, onchain gateway, security, discovery, … | [okx/onchainos-skills](https://github.com/okx/onchainos-skills) |
+| OKX OnchainOS (`okx/`) | 9 `okx-*` skills: `okx-ai` (agent-commerce entry), `okx-agent-payments-protocol` (unified x402/MPP/a2a-pay), `okx-agentic-wallet`, `okx-dex-market`, `okx-defi`, `okx-dapp-discovery`, `okx-guide`, `okx-activity`, `okx-growth-competition` | [okx/onchainos-skills](https://github.com/okx/onchainos-skills) |
 | 0G (`0g/`) | `0g-compute/` — verifiable decentralized inference & fine-tuning | [0gfoundation/0g-compute-skills](https://github.com/0gfoundation/0g-compute-skills) |
-| AltLayer (`altlayer/`) | `altllm-portal-{cli,auth,api-keys,billing,payments}/`, `cloud-claw/`, `cloud-claw-launch-agent/` — AltLLM portal + agent VM management | [alt-research/altllm-skills](https://github.com/alt-research/altllm-skills) |
+| AltLayer (`altlayer/`) | `altllm-portal-{cli,auth,api-keys,billing,payments}/`, `altllm-x402/`, `cloud-claw/`, `cloud-claw-launch-agent/`, `cloud-claw-manage-vm/`, plus the shared `_shared/` notes they link: AltLLM portal, x402 top-ups and agent VM management | [alt-research/altllm-skills](https://github.com/alt-research/altllm-skills) |
 | ChainGPT (`chaingpt/`) | `chaingpt/`, `x402/`, `trustless-agents/` (ERC-8004), `agent-wallet/` (policy-gated) — selected from the 25-skill plugin | [ChainGPT-org/chaingpt-claude-skill](https://github.com/ChainGPT-org/chaingpt-claude-skill) |
 | Chainbase (`chainbase/`) | `web3-data/` — 90-chain data, x402 pay-per-call | [lxcong/web3-data-skill](https://github.com/lxcong/web3-data-skill) (officially documented by Chainbase) |
 | LI.FI (`lifi/`) | `lifi/`, `lifi-stablecoin-swap/` — cross-chain swap/bridge routing | [lifinance/lifi-agent-skills](https://github.com/lifinance/lifi-agent-skills) |
@@ -45,7 +45,7 @@ where `<owner>` is the publishing company or protocol.
 | Certisyn (`certisyn/`) | `certisyn-independent-verification/`: independent verification of what a counterparty claims about itself, BEFORE funds move; four outcomes incl. `UNDETERMINED`, mandatory `could_not_determine`. ⚠️ Narrow declared coverage (vehicle telemetry, orbital node claims) and a single verifier; does not adjudicate. Licensed `LicenseRef-Certisyn-Skill-1.0` (file MIT, formats royalty-free, names/marks and engines reserved) | [certisyn/genlayer-attestation](https://github.com/certisyn/genlayer-attestation) (`skills/certisyn-independent-verification`) |
 | 1inch (`1inch/`) | 9 skills: `1inch-mcp-server/` (hub), `1inch-swap/`, `1inch-orderbook/`, `1inch-walletconnect/`, `1inch-market-data/`, `1inch-wallet-data/`, `1inch-infrastructure/`, `1inch-aqua/`, `1inch-debug/`: token swaps (Classic aggregation, Fusion gasless intents, Fusion+ bridge-less cross-chain), limit orders, prices, balances and RPC through the hosted 1inch MCP server. ⚠️ Every skill depends on that one 1inch-operated server and a 1inch Business login; non-custodial, but with a paired wallet the tools execute by default; Fusion+ hashlock secrets are held and revealed by 1inch's backend; upstream's legal notice says the code is not independently audited; no dispute mechanism | [1inch/1inch-ai](https://github.com/1inch/1inch-ai) (`skills/`) |
 | Primus Labs (`primus/`) | 7 units: `binance-verifiable-skills/` (4 SKILL.md leaves under `skills/`) and `onchainos-verifiable-skills/` (5 leaves), vendored as whole bundles (entry `README.md`) because every leaf links `../../references/`; `primus-zktls-core-sdk/`, `primus-network-core-sdk/`, `primus-network-js-sdk-dapp/`, `primus-zktls-js-sdk-dapp/`, `web-template-capture/`. zkTLS attestations of HTTPS API responses (Binance, OKX OnchainOS): attested evidence for the chosen judge. ⚠️ Trusts the Primus attestor that signs; needs a Primus appId/appSecret; snapshot proofs of an API response, not of execution or settlement; **no licence published** (`LicenseRef-NoLicense`, licence requested) | [primus-labs/skills](https://github.com/primus-labs/skills) (`fetch: git`) |
-| Kleros (`kleros/`) | `kleros-create-dispute/` (standalone Kleros V2 dispute on Arbitrum, the disputes-layer entry), `kleros-v1-create-dispute/` + `kleros-v1-juror/` (Kleros V1 on Gnosis), `kleros-curate/`, `kleros-ipfs-upload/`: decentralized arbitration by staked human jurors, token-curated registries, x402 IPFS evidence upload. One of the layer-6 judges the parties can choose, listed as an equal | [kleros/kleros-skills](https://github.com/kleros/kleros-skills) (branch `master`) |
+| Kleros (`kleros/`) | `kleros-create-dispute/` (standalone Kleros V2 dispute on Arbitrum, the disputes-layer entry), `kleros-v1-create-dispute/` + `kleros-v1-juror/` (Kleros V1 on Gnosis), `kleros-curate/`, `kleros-ipfs-upload/`, `feedback/` (report a problem in a Kleros skill to its maintainers): decentralized arbitration by staked human jurors, token-curated registries, x402 IPFS evidence upload. One of the layer-6 judges the parties can choose, listed as an equal | [kleros/kleros-skills](https://github.com/kleros/kleros-skills) (branch `master`) |
 
 Notes:
 
@@ -61,4 +61,5 @@ Notes:
 
 Copy (or symlink) the skill folders you need into the agent's skills
 directory (for Claude Code: `.claude/skills/` in the project), or install
-fresh from upstream with the lock file's refresh command.
+fresh from upstream using the `source` and `sourceCommit` recorded for that
+skill in `../skills-lock.json`.
