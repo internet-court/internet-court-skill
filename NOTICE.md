@@ -11,10 +11,10 @@ the Internet Court–authored parts (the root `SKILL.md` router and
 |-------|--------|----------------|-----------|--------|
 | 0g | [0gfoundation/0g-compute-skills](https://github.com/0gfoundation/0g-compute-skills) | LicenseRef-Permission | Copyright (c) 2026 0G Labs | 0g-compute |
 | 1inch | [1inch/1inch-ai](https://github.com/1inch/1inch-ai) | MIT | Copyright (c) 2026 1inch | 1inch-aqua, 1inch-debug, 1inch-infrastructure, 1inch-market-data, 1inch-mcp-server, 1inch-orderbook, 1inch-swap, 1inch-wallet-data, 1inch-walletconnect |
-| altlayer | [alt-research/altllm-skills](https://github.com/alt-research/altllm-skills) | ISC | — | altllm-portal-api-keys, altllm-portal-auth, altllm-portal-billing, altllm-portal-cli, altllm-portal-payments, cloud-claw, cloud-claw-launch-agent |
+| altlayer | [alt-research/altllm-skills](https://github.com/alt-research/altllm-skills) | ISC | not stated in the shipped LICENSE | altllm-portal-api-keys, altllm-portal-auth, altllm-portal-billing, altllm-portal-cli, altllm-portal-payments, altllm-x402, cloud-claw, cloud-claw-launch-agent, cloud-claw-manage-vm |
 | antseed | [https://antseed.com/skill.md](https://antseed.com/skill.md) | GPL-3.0 | Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/> | antseed-connect |
-| arkhai | [arkhai-io/alkahest](https://github.com/arkhai-io/alkahest) | MIT | Copyright (c) 2026 Arkhai | alkahest-developer, alkahest-user |
-| arkhai | [arkhai-io/git-commit-trading](https://github.com/arkhai-io/git-commit-trading) | MIT | Copyright (c) 2026 Arkhai | fulfill-git-escrow, make-git-escrow |
+| arkhai | [arkhai-io/alkahest](https://github.com/arkhai-io/alkahest) | MIT | Copyright (c) 2026 Arkhai \* | alkahest-developer, alkahest-user |
+| arkhai | [arkhai-io/git-commit-trading](https://github.com/arkhai-io/git-commit-trading) | MIT | Copyright (c) 2026 Arkhai \* | fulfill-git-escrow, make-git-escrow |
 | arkhai | [arkhai-io/natural-language-agreements](https://github.com/arkhai-io/natural-language-agreements) | MIT | Copyright (c) 2026 Arkhai | nla-arbitrate, nla-create, nla-fulfill |
 | bnb-chain | [bnb-chain/bnbchain-skills](https://github.com/bnb-chain/bnbchain-skills) | MIT | Copyright (c) 2025 BNB Chain | bnbchain-mcp |
 | certisyn | [certisyn/genlayer-attestation](https://github.com/certisyn/genlayer-attestation) | LicenseRef-Certisyn-Skill-1.0 | Copyright (c) 2026 Certisyn, Inc. | certisyn-independent-verification |
@@ -27,7 +27,7 @@ the Internet Court–authored parts (the root `SKILL.md` router and
 | humanode | [https://agentlink.id/skill.md](https://agentlink.id/skill.md) | LicenseRef-Permission | Copyright (c) 2026 Humanode | humanode-agentlink |
 | intelligent-oracle | [https://www.intelligentoracle.com/skill.md](https://www.intelligentoracle.com/skill.md) | MIT | Copyright (c) 2026 GenLayer / Internet Court Consortium | intelligent-oracle |
 | jupiter | [jup-ag/agent-skills](https://github.com/jup-ag/agent-skills) | MIT | Copyright (c) 2026 | integrating-jupiter, jupiter-lend, jupiter-swap-migration, jupiter-vrfd |
-| kleros | [kleros/kleros-skills](https://github.com/kleros/kleros-skills) | MIT | Copyright (c) 2026 Kleros | kleros-create-dispute, kleros-curate, kleros-ipfs-upload, kleros-v1-create-dispute, kleros-v1-juror |
+| kleros | [kleros/kleros-skills](https://github.com/kleros/kleros-skills) | MIT | Copyright (c) 2026 Kleros | feedback, kleros-create-dispute, kleros-curate, kleros-ipfs-upload, kleros-v1-create-dispute, kleros-v1-juror |
 | lifi | [lifinance/lifi-agent-skills](https://github.com/lifinance/lifi-agent-skills) | Apache-2.0 | Copyright (c) 2026 LI.FI | lifi, lifi-stablecoin-swap |
 | magicblock | [magicblock-labs/magicblock-dev-skill](https://github.com/magicblock-labs/magicblock-dev-skill) | MIT | Copyright (c) 2026 | magicblock-dev |
 | metamask | [metamask/skills](https://github.com/metamask/skills) | MIT | Copyright (c) 2026 MetaMask | smart-accounts-kit |
@@ -41,12 +41,19 @@ the Internet Court–authored parts (the root `SKILL.md` router and
 | primus | [primus-labs/skills](https://github.com/primus-labs/skills) | LicenseRef-NoLicense | Copyright (c) Primus Labs | binance-verifiable-skills, onchainos-verifiable-skills, primus-network-core-sdk, primus-network-js-sdk-dapp, primus-zktls-core-sdk, primus-zktls-js-sdk-dapp, web-template-capture |
 | privy | [https://docs.privy.io/skill.md](https://docs.privy.io/skill.md) | LicenseRef-Permission | Copyright (c) 2026 Privy | privy |
 | quicknode | [quiknode-labs/blockchain-skills](https://github.com/quiknode-labs/blockchain-skills) | MIT | Copyright (c) 2026 QuikNode Inc. | quicknode-skill |
-| sendaifun | [sendaifun/skills](https://github.com/sendaifun/skills) | Apache-2.0 | the copyright owner that is granting the License. | birdeye, debridge, glam, helius, metengine, pyth, solana-agent-kit, squads, switchboard |
+| sendaifun | [sendaifun/skills](https://github.com/sendaifun/skills) | Apache-2.0 | Copyright 2024 SendAI | birdeye, debridge, glam, helius, metengine, pyth, solana-agent-kit, squads, switchboard |
 | solana | [solana-foundation/solana-dev-skill](https://github.com/solana-foundation/solana-dev-skill) | MIT | Copyright (c) 2026 | solana-dev |
 | starknet | [keep-starknet-strange/starknet-agentic](https://github.com/keep-starknet-strange/starknet-agentic) | MIT | Copyright (c) 2026 Keep Starknet Strange | starknet-defi, starknet-identity, starknet-js, starknet-wallet |
-| tempo | [tempoxyz/mpp](https://github.com/tempoxyz/mpp) | Apache-2.0 | the copyright owner that is granting the License. | mppx |
-| terminalskills | [TerminalSkills/skills](https://github.com/TerminalSkills/skills) | Apache-2.0 | the copyright owner that is granting the License. | a2a-protocol |
+| tempo | [tempoxyz/mpp](https://github.com/tempoxyz/mpp) | Apache-2.0 | Copyright 2026 Tempo Contributors | mppx |
+| terminalskills | [TerminalSkills/skills](https://github.com/TerminalSkills/skills) | Apache-2.0 | Copyright 2025 Terminal Skills | a2a-protocol |
 | yellow | [layer-3/nitrolite](https://github.com/layer-3/nitrolite) | MIT | Copyright (c) 2026 Yellow | yellow-settlement-room |
+
+\* The `LICENSE` file these skills ship with, copied unchanged from upstream,
+carries a different copyright line from the owner named in the table. The
+grant is unaffected, and the shipped file is reproduced exactly as received:
+
+- arkhai (alkahest-developer, alkahest-user): the shipped `LICENSE` reads "Copyright Contributors to Forge Standard Library".
+- arkhai (fulfill-git-escrow, make-git-escrow): the shipped `LICENSE` reads "Copyright (c) 2020 N-API for Rust".
 
 ## About `LicenseRef-NoLicense`
 

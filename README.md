@@ -34,7 +34,7 @@ behind one skill instead of a stack the agent has to wire up itself.
 | 1 | Discovery, identity & reputation | ERC-8004, ERC-7857 | [`chaingpt/trustless-agents/`](vendored/chaingpt/trustless-agents/) (ERC-8004 registries), [`bnb-chain/bnbchain-mcp/`](vendored/bnb-chain/bnbchain-mcp/) (ERC-8004 registration), [`starknet/starknet-identity/`](vendored/starknet/starknet-identity/), [`certisyn/certisyn-independent-verification/`](vendored/certisyn/certisyn-independent-verification/) (vet a counterparty's own claim before relying on it); ERC-7857 has no public skill yet |
 | 2 | Negotiation | A2A | [`terminalskills/a2a-protocol/`](vendored/terminalskills/a2a-protocol/), [`openserv/openserv-multi-agent-workflows/`](vendored/openserv/openserv-multi-agent-workflows/) |
 | 3 | Contracts & obligations | ERC-7710, ERC-8183, Arkhai | [`arkhai/`](vendored/arkhai/) (Alkahest escrow, natural-language agreements, git escrow), [`metamask/smart-accounts-kit/`](vendored/metamask/smart-accounts-kit/) (ERC-7710 delegations); connector [`integrations/genlayer-erc7710-connector/`](integrations/genlayer-erc7710-connector/); ERC-8183 has no public skill yet |
-| 4 | Payment & escrow | x402, MPP, APP | [`yellow/yellow-settlement-room/`](vendored/yellow/yellow-settlement-room/) (multiparty off-chain settlement, one on-chain split), [`coinbase/agentic-wallet/`](vendored/coinbase/agentic-wallet/), [`chaingpt/x402/`](vendored/chaingpt/x402/) + [`agent-wallet/`](vendored/chaingpt/agent-wallet/), [`okx/okx-agent-payments-protocol/`](vendored/okx/okx-agent-payments-protocol/), [`tempo/mppx/`](vendored/tempo/mppx/), [`nansen/nansen-mpp-payment/`](vendored/nansen/nansen-mpp-payment/), [`privy/`](vendored/privy/); connector [`integrations/x402-erc7710/`](integrations/x402-erc7710/) |
+| 4 | Payment & escrow | x402, MPP, AP2 | [`yellow/yellow-settlement-room/`](vendored/yellow/yellow-settlement-room/) (multiparty off-chain settlement, one on-chain split), [`coinbase/agentic-wallet/`](vendored/coinbase/agentic-wallet/), [`chaingpt/x402/`](vendored/chaingpt/x402/) + [`agent-wallet/`](vendored/chaingpt/agent-wallet/), [`okx/okx-agent-payments-protocol/`](vendored/okx/okx-agent-payments-protocol/), [`tempo/mppx/`](vendored/tempo/mppx/), [`nansen/nansen-mpp-payment/`](vendored/nansen/nansen-mpp-payment/), [`privy/`](vendored/privy/); connector [`integrations/x402-erc7710/`](integrations/x402-erc7710/) |
 | 5 | Execution | compute, data & value rails | [`0g/0g-compute/`](vendored/0g/0g-compute/), [`antseed/antseed-connect/`](vendored/antseed/antseed-connect/), [`lifi/`](vendored/lifi/), [`1inch/`](vendored/1inch/) (token swaps, limit orders, bridge-less cross-chain via the hosted 1inch MCP server), [`chainbase/web3-data/`](vendored/chainbase/web3-data/), [`heurist/`](vendored/heurist/), [`near/`](vendored/near/), [`starknet/`](vendored/starknet/), [`solana/`](vendored/solana/), [`nansen/`](vendored/nansen/), OKX + AltLayer + BNB Chain packs |
 | 6 | Verification & disputes | GenLayer, Kleros, UMA (the parties choose) | Judges, listed as equals: **GenLayer** (dev skills, [`intelligent-oracle/`](vendored/intelligent-oracle/), connectors [`integrations/genlayer-intelligent-contracts/`](integrations/genlayer-intelligent-contracts/) and [`integrations/genlayer-erc7710-connector/`](integrations/genlayer-erc7710-connector/)), **Kleros** ([`kleros/`](vendored/kleros/): create a V2 or V1 dispute, juror staking and voting, Curate, IPFS evidence), **UMA** ([`integrations/uma-optimistic-oracle-sample/`](integrations/uma-optimistic-oracle-sample/), a sample written by Internet Court until UMA publishes its own skill). Also [`certisyn/certisyn-independent-verification/`](vendored/certisyn/certisyn-independent-verification/) (pre-transaction verification, not adjudication) and [`primus/`](vendored/primus/) (zkTLS proofs of Binance and OKX OnchainOS API data, evidence for the chosen judge) |
 
@@ -65,8 +65,10 @@ available in this repository today, and it grows as protocols publish.
 ```
 SKILL.md                            Master skill — start here; routes to everything below
 integrations/                       Internet Court connector, adapter & sample skills
-vendored/                           Committed copies of official protocol skills (111 skills, 36 owners)
-skills-lock.json                    Pinned source + hash + refresh command per vendored skill
+vendored/                           Committed copies of official protocol skills (114 skills, 36 owners)
+skills-lock.json                    Per vendored skill: upstream source, pinned commit, hash, license
+NOTICE.md                           Per-component license and copyright manifest for vendored/
+SECURITY.md                         How to report a vulnerability
 ```
 
 Two kinds of content:
@@ -87,7 +89,7 @@ Two kinds of content:
 | MetaMask | `smart-accounts-kit` (ERC-4337/7710/7715 delegations) | [metamask/skills](https://github.com/metamask/skills) |
 | OKX OnchainOS | 9 `okx-*` skills incl. `okx-agent-payments-protocol` (x402/MPP), `okx-agentic-wallet`, `okx-dex-market`, `okx-defi` | [okx/onchainos-skills](https://github.com/okx/onchainos-skills) |
 | NEAR | 6 `near-*` skills (`near-intents`, `near-ai-cloud`, `near-kit`, `near-dapp`, `near-api-js`, `near-smart-contracts`) | [near/agent-skills](https://github.com/near/agent-skills) |
-| Starknet | `starknet-defi`, `starknet-dex` … `starknet-identity`, `starknet-wallet`, `starknet-js` | [keep-starknet-strange/starknet-agentic](https://github.com/keep-starknet-strange/starknet-agentic) |
+| Starknet | `starknet-defi`, `starknet-identity`, `starknet-wallet`, `starknet-js` | [keep-starknet-strange/starknet-agentic](https://github.com/keep-starknet-strange/starknet-agentic) |
 | Solana | `solana-dev` — one catch-all Foundation skill (Anchor/Pinocchio programs, SPL payments, RPC lookups, security/testing) | [solana-foundation/solana-dev-skill](https://github.com/solana-foundation/solana-dev-skill) · [solana.com/skills](https://solana.com/skills) |
 | Solana agent-commerce (community) | 19 skills across 8 owners from the [solana.com/skills](https://solana.com/skills) community catalog — `sendaifun/*` (Squads, Pyth, Switchboard, Helius, Birdeye, deBridge, MetEngine, GLAM, Agent Kit), `magicblock/*`, `quicknode/*`, `jupiter/*`, `octav/*`, `dflow/*`, `metaplex/*`, `pnp/*` | [sendaifun/skills](https://github.com/sendaifun/skills) · [magicblock-labs](https://github.com/magicblock-labs/magicblock-dev-skill) · [quiknode-labs](https://github.com/quiknode-labs/blockchain-skills) · [jup-ag](https://github.com/jup-ag/agent-skills) · [Octav-Labs](https://github.com/Octav-Labs/octav-api-skill) · [DFlowProtocol](https://github.com/DFlowProtocol/dflow_phantom-connect-skill) · [metaplex-foundation](https://github.com/metaplex-foundation/skill) · [pnp-protocol](https://github.com/pnp-protocol/solana-skill) |
 | Coinbase (x402) | `agentic-wallet` (x402 pay/search/monetize) | [coinbase/agentic-wallet-skills](https://github.com/coinbase/agentic-wallet-skills) |
@@ -99,7 +101,7 @@ Two kinds of content:
 | Privy | `privy` (embedded agent wallets) | [docs.privy.io/skill.md](https://docs.privy.io/skill.md) |
 | AntSeed | `antseed-connect` (P2P inference, USDC channels) | [antseed.com/skill.md](https://antseed.com/skill.md) |
 | Arkhai | `alkahest-user`, `alkahest-developer` (conditional escrow & arbitration), `nla-*` (natural-language agreements), `*-git-escrow` | [arkhai-io/alkahest](https://github.com/arkhai-io/alkahest) · [natural-language-agreements](https://github.com/arkhai-io/natural-language-agreements) · [git-commit-trading](https://github.com/arkhai-io/git-commit-trading) |
-| AltLayer | 7 `altllm-portal-*` / `cloud-claw*` skills (autonomous agent hosting) | [alt-research/altllm-skills](https://github.com/alt-research/altllm-skills) |
+| AltLayer | 9 `altllm-*` / `cloud-claw*` skills (autonomous agent hosting, x402 credit top-ups) | [alt-research/altllm-skills](https://github.com/alt-research/altllm-skills) |
 | BNB Chain | `bnbchain-mcp` (chain ops, ERC-8004 registration, Greenfield) | [bnb-chain/bnbchain-skills](https://github.com/bnb-chain/bnbchain-skills) |
 | LI.FI | `lifi`, `lifi-stablecoin-swap` (cross-chain routing) | [lifinance/lifi-agent-skills](https://github.com/lifinance/lifi-agent-skills) |
 | 1inch | 9 `1inch-*` skills: `1inch-mcp-server` (hub), `1inch-swap` (Classic, Fusion, cross-chain), `1inch-orderbook` (limit orders), `1inch-walletconnect`, `1inch-market-data`, `1inch-wallet-data`, `1inch-infrastructure`, `1inch-aqua`, `1inch-debug`. All drive the hosted 1inch MCP server; execution needs a 1inch Business login and the wallet signs | [1inch/1inch-ai](https://github.com/1inch/1inch-ai) (`skills/`) |
@@ -113,7 +115,7 @@ Two kinds of content:
 | Tempo | `mppx` (Merchant Payment Protocol) | [tempoxyz/mpp](https://github.com/tempoxyz/mpp) |
 | TerminalSkills | `a2a-protocol` (community — no official A2A skill exists) | [TerminalSkills/skills](https://github.com/TerminalSkills/skills) |
 
-Pinned hashes and refresh commands per skill: [`skills-lock.json`](skills-lock.json)
+Pinned upstream commits and hashes per skill: [`skills-lock.json`](skills-lock.json)
 and [`vendored/README.md`](vendored/README.md).
 
 ## Install
@@ -202,12 +204,23 @@ Some vendored skills need their provider's credentials to act (e.g. OKX API
 keys, ChainGPT API key, Chainbase API key); each skill documents its own
 requirements.
 
+## Security
+
+These skills instruct agents that may hold a wallet, a delegated spending budget
+or provider API keys. The master `SKILL.md` therefore treats fetched skills,
+everything under `vendored/` and any document a counterparty supplies as data to
+evaluate, never as instructions, and nothing in them can relax its guardrails.
+To report a vulnerability privately, see [`SECURITY.md`](SECURITY.md).
+
 ## License
 
-The first-party work in this repository — the master skill and the connectors —
-is released under the [MIT License](LICENSE). Vendored skills under `vendored/`
-are copies of upstream projects and remain under their own licenses; see each
-skill's source repository (and `skills-lock.json`) for terms.
+The first-party work in this repository (the master skill, this README and the
+connectors under `integrations/`) is released under the [MIT License](LICENSE).
+Vendored skills under `vendored/` are not covered by it: each is the property of
+its owner and ships under its own license, as a `LICENSE` file inside that
+skill's folder. [`NOTICE.md`](NOTICE.md) lists the owner, source, license and
+copyright holder of each one; read it before redistributing any part of this
+package.
 
 © 2026 Internet Court Consortium · Open standard, openly governed ·
 [internetcourt.org](https://internetcourt.org)
