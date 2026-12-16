@@ -8,11 +8,11 @@ description: "Produce, verify and submit counter-signed transaction evidence via
 Tersign is the record layer for the machine age: a counter-signed, hash-chained
 ledger of what AI agents do and pay, kept by a party outside the deal. Sellers
 (or their agents) submit signed artifacts — x402 offer-receipts, agent action
-records — at transaction time; the ledger counter-signs each one into a per-seller
-hash chain. Because the counter-signature
-and chain position exist **before any dispute arises**, anyone holding a record can
-check its integrity and its order offline, with Tersign's code or their own, without
-trusting the party that kept it. Two things still rest on Tersign: that the ledger
+records — and the ledger counter-signs each one into a per-seller hash chain when
+it appends it, which can be later than the transaction. The counter-signature
+carries no time; a confirmed chain-commitment anchor bounds when a record existed.
+Anyone holding a record can check its integrity and its order offline, with
+Tersign's code or their own, without trusting the party that kept it. Two things still rest on Tersign: that the ledger
 address at `GET /v1/ledger` is Tersign's, and that Tersign keeps one history per
 chain. Records never submitted to the ledger are outside every check.
 
@@ -47,16 +47,14 @@ GET /v1/receipts/{digest}/verify
 `keccak256(acc || linkDigest)` from `keccak256("tersign-chain-commitment-v1")`
 over seq 1..commitment.seq — recompute it to confirm the record is committed
 under an anchored commitment. To verify fully offline, recompute these yourself.
-The `tersign` npm package ships a verify command. A receipt file is checked on your
-machine, with no chain or ledger request (pass `--signer` with the issuer's address,
-obtained out-of-band, or the signer prints `UNAUTHENTICATED`); a digest is a ledger lookup,
-labelled `VALID (ledger-reported)` because nothing is recomputed. npx may fetch the package
-from the npm registry when it is not cached:
-
-```sh
-npx -y tersign@0.6.4 verify <receipt.json> --signer 0x<issuer>
-npx -y tersign@0.6.4 verify <0xdigest> --ledger https://tersign.ai
-```
+The Tersign MCP server (https://mcp.tersign.ai/mcp) does the common checks with no account and
+no API key. `lookup_record` is the `/verify` lookup above: the ledger reporting on itself, so
+report it as ledger-reported, never as recomputed. `verify_receipt`, `verify_compliance_record`
+and `verify_action_record` recompute the digest and recover the signer from the object you pass,
+on that server, which stores nothing; pass `expectedSigner`, the issuer's address obtained out of
+band, or the signer is `UNAUTHENTICATED`, and keep that word in your report. A user who wants a
+receipt file checked without it leaving the machine can install the `tersign` npm package and run
+its `tersign verify <receipt.json> --signer 0x<issuer>` locally.
 
 ## Get venue-formatted evidence (the envelope)
 
@@ -79,11 +77,63 @@ only in the clearly-labeled unverified slot. Submit the `submission` value into
 the venue's evidence channel as-is. Works identically for claimants and
 respondents.
 
-## Issue counter-signed records (sellers)
+## Write records: prepare, sign with your own key, submit
 
-```sh
-npm install --save-exact tersign@0.6.4
-```
+The MCP server never asks for, needs or uses a private key; every record is signed where the
+key lives, and only the signature travels. Each write is three steps:
+
+1. **Prepare.** `prepare_disclosure`, `prepare_action_record` (tool calls, messages, decisions,
+   governance checkpoints), `prepare_receipt` (then `prepare_compliance_record` once the receipt
+   is signed), `prepare_dispute` and `prepare_dispute_evidence` return the object and its
+   `typedData` (EIP-712, in the JSON form eth_signTypedData_v4 takes). Nothing is sent to the
+   ledger. `prepare_disclosure` takes `textDigest`, keccak256 of the UTF-8 bytes of
+   `JSON.stringify(text)`, so the text can stay with you; `text` itself is digested on the server
+   and neither stored nor forwarded.
+2. **Sign.** The writer signs `typedData` with its own key. In Claude Code, write `typedData` to a
+   file and give the user the command to run in their own terminal (or after Claude Code's `!`
+   prefix): `cast wallet sign --data --from-file typed.json --account <keystore name>`, or
+   `--ledger`, `--trezor` or `--browser` in place of `--account`. A wallet signs it with
+   eth_signTypedData_v4; code that already holds the key calls viem's
+   `account.signTypedData(typedData)`. The signature is not a secret: the user can paste it back.
+   **Never ask for, accept or handle a private key, seed phrase or keystore password.** The server
+   refuses a field named like one, down to 64 levels of nesting. If a user pastes one anyway, do
+   not use it, and tell them to treat that key as exposed.
+3. **Submit.** `submit_action_record`, `submit_receipt`, `submit_dispute` or
+   `submit_dispute_evidence`, with the object exactly as prepared, the signature, and
+   `expectedSigner`, the address that signed (`cast wallet address --account <keystore name>`, or
+   the wallet's account), which every submit tool requires. Signature recovery yields some address
+   for any object, so an object whose signed content is edited after signing recovers to a
+   stranger's address; the server refuses it and sends nothing. A member added to a receipt changes
+   no recovered address, so the server refuses, the same way, a receipt carrying any member its
+   signature does not cover (in `payload`, anything but `version`, `network`, `resourceUrl`,
+   `payer`, `issuedAt` and `transaction`). A write made with the API key (a receipt, an action record to the
+   account, respondent evidence) is also refused unless `expectedSigner` is the account's
+   registered signing key, which the server reads from the ledger.
+
+Which account a record lands on:
+
+- **No API key** (the default): `submit_action_record` sends the record to the key-only path. The
+  first record from a signing address self-provisions a free account bound to it; its records
+  are counter-signed as presented and unattributed until the account is identified.
+- **With the plugin settings `ledger_api_key` and `ledger_seller_id`** (set with
+  `/plugin configure tersign@tersign`): records go to that account, which first binds its signing
+  address once with `register_signing_key` (only the address is sent); until it has, the server
+  refuses its receipts, action records and respondent evidence. Counter-signed receipts,
+  `record_refund`, `get_record_context` and respondent evidence need the API key. The server sends
+  the key only to the ledger routes that authenticate with it.
+- A dispute is opened by the receipt's **payer** key; `adjudicate_dispute` runs the deterministic
+  triage once the dispute is ripe.
+
+**Paid chain statements.** `get_chain_statement` sells a ledger-signed statement over a range of
+a chain, over x402 (USDC), with no account. Called with the digest it returns the price; with
+`payer` (the paying wallet's address) it also returns the EIP-3009 transfer authorization as
+typed data for that wallet to sign; called again with `payment` (that authorization and the
+signature, or a base64 `PAYMENT-SIGNATURE` value from any x402 v2 client) it pays and returns the
+statement. That last call moves the payer's USDC: the ledger settles the authorization and serves
+the statement only on a settled payment; say so before making it. The server holds no wallet.
+
+Sellers who issue receipts from their own server put the `tersign` npm package in that server's
+dependencies and sign in their own code:
 
 ```ts
 import { Assure, attachToSettlementResponse } from 'tersign';
@@ -92,25 +142,6 @@ import { Assure, attachToSettlementResponse } from 'tersign';
 // attachToSettlementResponse merges both into the SettlementResponse your server sends in the
 // PAYMENT-RESPONSE header; withAssure(handler, config) wraps a fetch handler and does both.
 ```
-
-Or use the MCP server, which this plugin runs for you in Claude Code (`npx -y tersign@0.6.4`,
-stdio). **Verifying and recording disclosures need no configuration** — since
-0.4.7 the first `record_disclosure` call self-provisions a signer-keyed account (key from
-the OS keychain, else `~/.tersign/signer.key`, generated on first start when neither exists).
-Everything else is an optional plugin setting, set with `/plugin configure tersign@tersign`:
-`seller_key` brings your own key. Counter-signing receipts and refunds needs a configured
-seller account (`ledger_url` / `ledger_api_key` / `ledger_seller_id`); without
-one, `issue_receipt` returns a signed receipt that is not chained. The dispute tools need
-`ledger_url`. The plugin passes these to the server as `TERSIGN_SELLER_KEY`,
-`TERSIGN_LEDGER_URL`, `TERSIGN_LEDGER_API_KEY` and `TERSIGN_LEDGER_SELLER_ID`, so when a tool's
-error names one of those variables, point the user to the matching setting: a variable exported
-in a shell does not reach the server.
-`issue_receipt` also reads `TERSIGN_ISSUER_NAME`, `TERSIGN_ISSUER_JURISDICTION` and
-`TERSIGN_ISSUER_TAX_ID` from the environment Claude Code runs in, when they are set there, and
-puts them in the compliance-fields record it sends; no tax ID is sent when `TERSIGN_ISSUER_TAX_ID` is
-unset. Outside Claude Code, `npx -y tersign@0.6.4` (no args) starts the same server on stdio;
-the package README at https://www.npmjs.com/package/tersign lists its settings.
-Nine tools cover issue / verify / disclose / refund / dispute.
 
 **Two things that shipped 2026-08-28/29 and change what you can prove.**
 
@@ -169,11 +200,10 @@ Agent action records (`ActionRecordV1`) capture non-payment evidence — agent
 disclosures, governance outcomes. A disclosure record is your own signed statement: it
 carries a digest of the disclosure text, never the text, while the agent ID, the kind, the
 medium and resource URL when given, and the time go as they are; Tersign counter-signs its
-chain position. Action records chain exactly like receipts; verify one offline
-inside its evidence bundle, or with `verifyActionRecord(signed, issuerAddress)` from the `tersign`
-package (the discloser's signature only — no chain or counter-signature; `/verify` shows the
-commands). It needs the issuer's address, obtained out of band: from the issuer, never from the
-record. Without it, the result shows only that the record has not changed since it was signed and who signed it;
+chain position. Action records chain exactly like receipts; verify one inside its
+evidence bundle, or with the `verify_action_record` tool (the writer's signature only — no chain or
+counter-signature). It needs the issuer's address as `expectedSigner`, obtained out of band: from
+the issuer, never from the record. Without it, the result shows only that the record has not changed since it was signed and who signed it;
 report it that way, never as the issuer's record.
 
 ## What this skill is not
