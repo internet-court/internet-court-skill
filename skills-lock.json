@@ -441,6 +441,34 @@
       "license": "ISC",
       "licenseFile": "LICENSE"
     },
+    "consenti-agreements": {
+      "owner": "blocksee",
+      "source": "consenti-ai/agreement-protocol",
+      "sourceType": "local",
+      "fetch": "local",
+      "skillPath": "consenti-agreements",
+      "entryFile": "SKILL.md",
+      "vendoredPath": "vendored/blocksee/consenti-agreements",
+      "computedHash": "a69debe43ec5a339207d80a3f552ebe958f622d41b4342de38e08d9cd031b508",
+      "fetchedAt": "2026-12-17",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseHolder": "Copyright (c) 2026 FHBK Technologies, Inc. (dba Consenti)"
+    },
+    "consenti-publish-terms": {
+      "owner": "blocksee",
+      "source": "consenti-ai/agreement-protocol",
+      "sourceType": "local",
+      "fetch": "local",
+      "skillPath": "consenti-publish-terms",
+      "entryFile": "SKILL.md",
+      "vendoredPath": "vendored/blocksee/consenti-publish-terms",
+      "computedHash": "3ad85378050ee92fa8666cfe042f1ef837d5b808a0d1f19bf8526fb632be7661",
+      "fetchedAt": "2026-12-17",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseHolder": "Copyright (c) 2026 FHBK Technologies, Inc. (dba Consenti)"
+    },
     "debridge": {
       "owner": "sendaifun",
       "source": "sendaifun/skills",
