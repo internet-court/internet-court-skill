@@ -35,6 +35,7 @@ the Internet Court–authored parts (the root `SKILL.md` router and
 | metaplex | [metaplex-foundation/skill](https://github.com/metaplex-foundation/skill) | LicenseRef-NoLicense | Copyright (c) Metaplex Foundation | metaplex |
 | nansen | [nansen-ai/nansen-cli](https://github.com/nansen-ai/nansen-cli) | MIT | Copyright (c) 2026 Nansen | nansen-general-search, nansen-holder-analysis, nansen-mpp-payment, nansen-prediction-markets, nansen-smart-money-tracker, nansen-token-research, nansen-wallet-profiler |
 | near | [near/agent-skills](https://github.com/near/agent-skills) | LicenseRef-Permission | Copyright (c) 2026 NEAR | near-ai-cloud, near-api-js, near-dapp, near-intents, near-kit, near-smart-contracts |
+| nullclear | [Nullclear-Protocol/nullclear](https://github.com/Nullclear-Protocol/nullclear) | MIT | Copyright (c) 2026 Nullclear-Protocol | nullclear-x402-escrow |
 | octav | [Octav-Labs/octav-api-skill](https://github.com/Octav-Labs/octav-api-skill) | MIT | Copyright (c) 2026 Octav Labs | octav-api |
 | okx | [okx/onchainos-skills](https://github.com/okx/onchainos-skills) | MIT | Copyright (c) 2026 OKX | okx-activity, okx-agent-payments-protocol, okx-agentic-wallet, okx-ai, okx-dapp-discovery, okx-defi, okx-dex-market, okx-growth-competition, okx-guide |
 | openserv | [openserv-labs/skills](https://github.com/openserv-labs/skills) | MIT | Copyright (c) 2026 OpenServ | openserv-agent-sdk, openserv-client, openserv-ideaboard-api, openserv-launch, openserv-multi-agent-workflows |
