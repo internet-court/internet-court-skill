@@ -1,6 +1,6 @@
 ---
 name: consenti-publish-terms
-description: Publish machine-readable terms for a service so agents can discover, verify and accept them before transacting. Use when someone wants their API, MCP server, site or agent to have terms an agent can read — or mentions publishing terms of service for agents, `.well-known/agreements.json`, a terms directory, making T&Cs machine-readable, hash-addressed or canonical terms, RFC 8785 or JCS canonicalization, HTTP 409 for terms, an acceptance endpoint, versioning or superseding published terms, or becoming a conforming Consenti publisher — even if they never say Consenti or Blocksee. This is the publisher side: it produces the files and the server configuration. For an agent about to accept someone else's terms, use the acceptance-side skill instead.
+description: Publish machine-readable terms for a service so agents can discover, verify and accept them before transacting. Use when someone wants their API, MCP server, site or agent to have terms an agent can read — or mentions publishing terms of service for agents, `.well-known/agreements.json`, a terms directory, making T&Cs machine-readable, hash-addressed or canonical terms, RFC 8785 or JCS canonicalization, HTTP 409 for terms, an acceptance endpoint, versioning or superseding published terms, signing a terms directory, publishing a `did:web` key or a key history, rotating that key, or becoming a conforming Consenti publisher — even if they never say Consenti or Blocksee. This is the publisher side: it produces the files and the server configuration. For an agent about to accept someone else's terms, use the acceptance-side skill instead.
 ---
 
 # Publishing Consenti Terms
@@ -32,7 +32,7 @@ A conventional terms page cannot answer that: it is editable, unversioned, and
 the only evidence of what it said is the publisher's own database. Hash-
 addressing fixes the document. Retaining superseded versions fixes the history.
 
-## The four rules that make it work
+## The five rules that make it work
 
 Get these right and the rest is mechanical.
 
@@ -58,6 +58,13 @@ from the directory does not invalidate an acceptance already made against it.
 **4. `effective_from` must not precede first publication.** Backdating a
 timestamped record is self-defeating, and it is the first thing a hostile reader
 checks.
+
+**5. Sign the directory, and publish the key you signed it with.** The hash
+chain proves a document is intact. It does not prove the directory is yours —
+a directory is self-consistent, so swapping `terms_ref` and `terms_hash`
+together still passes `curl | shasum`, now pointing at someone else's document.
+A signature under a key published at your own domain is what makes the
+difference between *this document is intact* and *this directory is mine*.
 
 ## 1. Write the terms source
 
@@ -265,14 +272,154 @@ The manifest holds what isn't in any one document:
 never list paths or actions on a host you don't control, and refuse to help
 anyone who asks you to.
 
-## 3. Serve them correctly
+## 3. Sign the directory, and publish the key
 
-Two paths, two content types:
+Rule 5, in practice. Two more static files beside the ones you already serve.
+
+### Generate the key once
+
+```bash
+mkdir -p ~/.consenti && chmod 700 ~/.consenti
+openssl ecparam -name prime256v1 -genkey -noout -out ~/.consenti/terms-key.pem
+chmod 600 ~/.consenti/terms-key.pem
+```
+
+EC P-256, because the signature block is ES256. The private key is a **build
+secret**: it lives outside the repository and outside the web root, and the
+build reads it from an environment variable or a fixed path. It is the one
+input to this process that is not a file you publish.
+
+Back it up somewhere that survives the machine. Losing it does not invalidate
+signatures already made — anyone can still check those against the published
+key — but you can never produce a new one under that key id, and every later
+update forces a rotation.
+
+### Publish two documents
+
+`/.well-known/did.json`, a `did:web` document for your domain with one
+assertion key:
+
+```json
+{
+  "@context": ["https://www.w3.org/ns/did/v1",
+               "https://w3id.org/security/suites/jws-2020/v1"],
+  "id": "did:web:example.com",
+  "verificationMethod": [{
+    "id": "did:web:example.com#terms-key-1",
+    "type": "JsonWebKey2020",
+    "controller": "did:web:example.com",
+    "publicKeyJwk": { "kty": "EC", "crv": "P-256", "x": "…", "y": "…" }
+  }],
+  "assertionMethod": ["did:web:example.com#terms-key-1"]
+}
+```
+
+Keep it minimal: no service endpoints, no authentication methods. This DID
+exists to publish a signing key, not to become an identity you then have to
+maintain.
+
+`/.well-known/consenti-key-history.json`, recording when each key was in
+force, keyed by its RFC 7638 JWK thumbprint:
+
+```json
+{
+  "keys": {
+    "ejcvg-Y185Tl7Xq…": {
+      "key_id": "did:web:example.com#terms-key-1",
+      "valid_from": "2026-12-08T07:49:37Z",
+      "valid_until": null
+    }
+  }
+}
+```
+
+**Entries are never removed.** A reader checking an acceptance from last March
+asks which key was in force *then*, not which is in force now. Drop a retired
+key's entry and every signature made under it becomes uncheckable — the same
+failure as deleting a superseded terms document, one layer up.
+
+### Sign
+
+The signature covers the RFC 8785 canonical form of the directory **with the
+`signature` member removed**. That is the only step in this protocol a reader
+cannot perform by hashing a response body, which is why it is spelled out here
+rather than left to a library:
+
+```javascript
+import { createHash, sign as ecSign } from 'node:crypto';
+// `canonicalize` is the same RFC 8785 function §2 uses. One implementation.
+
+function signDirectory(privateKey, keyId, directory) {
+  const { signature, ...unsigned } = directory;
+  const bytes = Buffer.from(canonicalize(unsigned), 'utf8');
+  const raw = ecSign('sha256', bytes, { key: privateKey, dsaEncoding: 'ieee-p1363' });
+  if (raw.length !== 64) {
+    throw new Error(`expected a 64-byte P-256 r||s signature, got ${raw.length}`);
+  }
+  return { algorithm: 'ES256', public_key_ref: keyId,
+           signature: raw.toString('base64url') };
+}
+
+// RFC 7638 thumbprint: SHA-256 over the canonical JWK carrying only the
+// required members. The same construction acceptance records use as a key
+// fingerprint, so a mismatch here means a mismatch there too.
+const thumbprint = (jwk) => createHash('sha256')
+  .update(canonicalize({ crv: jwk.crv, kty: jwk.kty, x: jwk.x, y: jwk.y }), 'utf8')
+  .digest('base64url');
+```
+
+Two traps, both of which cost a day if you meet them in production instead of
+here.
+
+**`dsaEncoding: 'ieee-p1363'` is not optional.** Node's EC default is DER. A
+DER signature is variable-length and will not verify as ES256. The length
+assertion above catches it on the first run.
+
+**ECDSA is nondeterministic.** Signing identical bytes twice produces
+different signatures. A build that re-signs unconditionally emits a changed
+directory on every run, so `updated_at` churns, your own directory's hash
+churns, and any check comparing build output against what is served fails
+forever. Reuse the existing signature when the unsigned document and the key
+are both unchanged:
+
+```javascript
+const reusable = prev?.signature
+  && prev.signature.public_key_ref === keyId
+  && canonicalize(stripSignature(prev)) === canonicalize(unsigned);
+const signature = reusable ? prev.signature : signDirectory(key, keyId, unsigned);
+```
+
+**The key is part of the content.** Rotating changes the directory even when
+no terms changed, so whatever you use to decide "has this directory changed"
+must take the key into account as well as the terms.
+
+### Never publish the private key
+
+A JWK carrying a `d` member is a private key. Assert on it before deploying:
+
+```bash
+jq -e '.. | objects | select(has("d"))' public/.well-known/did.json >/dev/null \
+  && { echo "PRIVATE KEY MATERIAL IN did.json"; exit 1; }
+```
+
+### Status
+
+The `signature` block is Discovery v0.1. The two key documents are convention:
+implemented and live, and specified in the key-binding section of Discovery
+v0.2, which is not yet published — expect the spec to confirm or adjust these
+paths. Signing is optional. An unsigned directory is still conforming and its
+hash check still holds; you simply cannot distinguish it from a copy.
+
+## 4. Serve them correctly
+
+Four paths, four content types:
 
 | Path | Content-Type |
 |---|---|
 | `/.well-known/agreements.json` | `application/agreement-directory+json; charset=utf-8` |
 | `/.well-known/agreements/<file>` | `application/agreement+json; charset=utf-8` |
+| `/.well-known/did.json` | `application/did+json; charset=utf-8` |
+| `/.well-known/consenti-key-history.json` | `application/json; charset=utf-8` |
 
 Per RFC 8615 the directory path is fixed, and the spec forbids redirecting off
 `.well-known` — serve it at the path, don't 302 somewhere else.
@@ -293,6 +440,22 @@ location = /.well-known/agreements.json {
     types { } default_type "application/agreement-directory+json; charset=utf-8";
     add_header Access-Control-Allow-Origin "*" always;
 }
+
+# The key documents have fixed names, so exact match is right for these —
+# the prefix rule above exists because terms filenames change, and these
+# don't. Neither may 404 after a rotation: a reader checking a signature
+# made years ago resolves the retired key here.
+location = /.well-known/did.json {
+    alias /srv/app/public/.well-known/did.json;
+    types { } default_type "application/did+json; charset=utf-8";
+    add_header Access-Control-Allow-Origin "*" always;
+}
+
+location = /.well-known/consenti-key-history.json {
+    alias /srv/app/public/.well-known/consenti-key-history.json;
+    types { } default_type "application/json; charset=utf-8";
+    add_header Access-Control-Allow-Origin "*" always;
+}
 ```
 
 An exact-path rule naming `tos-v1.json` works until you publish v2, at which
@@ -304,7 +467,7 @@ script, fix the pattern there too, or a rebuild reintroduces it.
 
 CORS matters: a browser-based verifier can't fetch your terms without it.
 
-## 4. Stand up the acceptance endpoint
+## 5. Stand up the acceptance endpoint
 
 `acceptance_endpoint` is a required field, so the directory promises it exists.
 Publishing a directory that points at a 404 is the most common way to ship this
@@ -340,7 +503,7 @@ Return `201` with `agreement_id`, `agreement_hash` and the anchor reference.
 Before signatures exist for a routed agreement, answer gated actions with `409`
 and `signatures_pending`, and do not settle payment.
 
-## 5. Enforce, if you want the record to mean anything
+## 6. Enforce, if you want the record to mean anything
 
 Publishing terms nobody has to accept produces no evidence. To gate on them,
 answer an unaccepted request with `409`:
@@ -362,7 +525,7 @@ x402 says *pay first*; 409 says *accept terms first*. If your service is also
 paywalled, resolve 409 before 402 — taking money under terms the caller hasn't
 read is the failure this layer exists to prevent.
 
-## 6. Human-readable rendering
+## 7. Human-readable rendering
 
 A terms document people can only read as canonical JSON is the same failure as
 an unreadable ToS, in a new format. Render it — and **generate the page from the
@@ -378,7 +541,7 @@ If you aren't ready to build this, **omit `human_readable_url`** — it's
 optional. A dead link in a document whose entire purpose is verifiable
 references is worse than an absent field.
 
-## 7. Verify before you announce
+## 8. Verify before you announce
 
 Run this against every host that serves the directory:
 
@@ -397,13 +560,35 @@ for h in example.com api.example.com; do
   echo "placeholders: $(grep -c 'PLACEHOLDER\|TODO\|COUNSEL' /tmp/t.json || echo 0)"
   echo "accept: $(curl -sS -o /dev/null -w '%{http_code}' -X POST "$A" \
     -H 'Content-Type: application/json' -d '{}')"
+  curl -sS -o /dev/null -w 'did.json     %{http_code} %{content_type}\n' \
+    "https://$h/.well-known/did.json"
+  curl -sS -o /dev/null -w 'key-history  %{http_code} %{content_type}\n' \
+    "https://$h/.well-known/consenti-key-history.json"
 done
 ```
 
 Pass condition: `200` at both, both content types exact, no `Location` header,
 advertised and served hashes identical, last byte `7d` (`}` with no trailing
 newline), zero placeholders, and the acceptance endpoint returning `400` rather
-than `404` — a `400` is the endpoint alive and rejecting an empty body.
+than `404` — a `400` is the endpoint alive and rejecting an empty body. If you
+signed, both key documents `200` with their own content types.
+
+The signature itself is the one thing `curl` and `shasum` cannot check: it
+needs a canonicalizer and an ES256 verify, about forty lines against
+`node:crypto`. The reference verifier does not expose a directory check yet, so
+until it does, keep that script in your own repository and run it from the
+deploy. Have it assert four things, not one:
+
+1. The signature verifies under the key named in `public_key_ref`, resolved
+   from **your own** `did.json`.
+2. A tampered copy is **rejected**. A verifier that accepts everything also
+   prints `ok`, and this is the assertion that catches it.
+3. The thumbprint recorded in the key history recomputes from the published
+   JWK.
+4. The key has not been retired — `valid_until` is null or still ahead.
+
+Run it against production, not against your build output. The question is what
+the server returns, which is not always what you deployed.
 
 Also check by hand that every URL the documents reference resolves:
 `verifier_urls`, `human_readable_url`, and `terms_ref` on each host. A directory
@@ -411,7 +596,7 @@ on `api.example.com` whose `terms_ref` points at `example.com` means your API's
 terms are unreachable whenever your marketing site is down — serve a copy at
 each origin and point each directory at its own.
 
-## 8. Publish a revision
+## 9. Publish a revision
 
 1. Add a new `*.source.json` with a new `terms_id` and `terms_version`, and a
    `supersedes` block naming the previous version's hash and URL.
@@ -428,6 +613,27 @@ Hash churn is free before anyone has accepted your terms and expensive after. A
 version you published and someone accepted is a document you are committed to
 serving, unchanged, indefinitely. Get to a stable v1 before you announce.
 
+### Rotating the key is not a revision
+
+Terms documents don't change and their hashes don't move. Only the directory
+and the key documents do.
+
+1. Generate the new key. Add it to `did.json` as `#terms-key-2`, and to
+   `assertionMethod`.
+2. In the key history, set `valid_until` on the outgoing entry to the moment
+   you stop signing with it, and add the new entry with its `valid_from`.
+   **Leave the old entry in place permanently.**
+3. Re-sign the directory with the new key. Deploy all three files together.
+4. Keep the retired public key in `did.json`. A reader checking an old
+   signature resolves it there, and removing it breaks exactly the records
+   that are oldest and least able to be re-made.
+
+One thing the file's shape does not yet carry: the difference between a key
+you rotated on schedule and a key you repudiated because it leaked. A reader
+needs to tell those apart, and the v0.2 key-binding section has to settle how.
+Until it does, say which happened in whatever channel you announce the
+rotation on, and do not express it by deleting the entry.
+
 ## Guardrails
 
 - **Not legal advice.** This produces the machine-readable artifacts and the
@@ -438,6 +644,11 @@ serving, unchanged, indefinitely. Get to a stable v1 before you announce.
   scope-injection attack on whoever reads it.
 - **Never backdate `effective_from`.**
 - **Never edit or delete a published terms document.** Supersede it.
+- **Never publish private key material.** A JWK with a `d` member is a private
+  key. Check for it in the build, not by eye.
+- **Never remove an entry from the key history.** Retire it with `valid_until`.
+  Removal silently invalidates every signature made under that key, and the
+  records it destroys are the ones nobody can re-make.
 - **Don't claim the loop closes until you have run the verification pass** and
   seen the hashes match on every host.
 - **Don't overstate what the record proves.** It proves which terms were
@@ -450,29 +661,34 @@ serving, unchanged, indefinitely. Get to a stable v1 before you announce.
 When setting this up, report:
 
 1. What is published, at which paths, on which hosts.
-2. The terms hash of each current document and of each retained one.
+2. The terms hash of each current document and of each retained one; and, if
+   the directory is signed, the key id and thumbprint it was signed under.
 3. The content types actually returned, not the ones configured.
 4. Whether the advertised and served hashes match, host by host.
 5. The acceptance endpoint's state: live and validating, or not yet built.
 6. Every referenced URL and whether it resolves.
 7. What was deliberately omitted — unsettled clauses, absent
-   `human_readable_url`, no `signature` block — and why.
+   `human_readable_url`, an unsigned directory — and why.
 8. The exact commands a third party can run to verify it themselves.
 
 ---
 
 **Protocol:** Consenti Agreement Protocol
-**Specs:** Discovery v0.1 (`.well-known/agreements.json`, HTTP 409) · Terms
-Schema v0.1 · Agreement Schema v0.1 · Privacy Architecture v0.1
+**Specs:** Discovery v0.1 (`.well-known/agreements.json`, HTTP 409, the
+`signature` block) · Terms Schema v0.1 · Agreement Schema v0.1 · Privacy
+Architecture v0.1. Key binding — `did.json`, the key history and their
+validity windows — is convention here, pending the key-binding section of
+Discovery v0.2.
 **Reference verifier:** `@consenti-ai/verifier` on npm — MIT, no runtime
 dependencies. Discovery and hash verification need nothing but HTTPS and
 SHA-256; the verifier is for acceptance records.
 **Repository:** `github.com/consenti-ai/agreement-protocol`
 **License:** MIT — spec and reference implementations
 
-A live conforming publisher is `https://blocksee.co/.well-known/agreements.json`,
-with a superseded document retained alongside the current one — a worked example
-of §8.
+A live conforming publisher is `https://blocksee.co/.well-known/agreements.json`:
+signed, with its key at `/.well-known/did.json` and its history beside it, and a
+superseded document retained alongside the current one — a worked example of §3
+and §9.
 
 Hosted publishing, acceptance logging and human signature routing are available
 commercially from Blocksee. Nothing here requires it: every artifact this skill

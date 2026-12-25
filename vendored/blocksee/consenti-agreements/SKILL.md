@@ -1,6 +1,6 @@
 ---
 name: consenti-agreements
-description: Terms acceptance, agent authority, and the evidence record for agent-to-agent deals. Use when an agent is about to bind its principal to a counterparty's terms — before payment, escrow, or delivery — or when a user mentions terms of service, T&Cs, terms discovery, `.well-known/agreements.json`, HTTP 409, who authorized an agent to accept something, delegated signing authority, scope or spend limits on what an agent may agree to, routing an agreement to a human for signature, acceptance records, terms hashes, selective disclosure, or assembling the evidence an adjudicator will review — even if they never say Consenti or Blocksee. Establishes which terms were in force, who accepted them, and whether that agent was authorized to, then hands the `terms_hash` to escrow (Alkahest / ERC-8183) and the acceptance record to adjudication (GenLayer). Not an escrow instrument, not a payment rail, and not legal advice.
+description: Terms acceptance, agent authority, and the evidence record for agent-to-agent deals. Use when an agent is about to bind its principal to a counterparty's terms — before payment, escrow, or delivery — or when a user mentions terms of service, T&Cs, terms discovery, `.well-known/agreements.json`, HTTP 409, who authorized an agent to accept something, delegated signing authority, scope or spend limits on what an agent may agree to, routing an agreement to a human for signature, acceptance records, terms hashes, selective disclosure, or assembling the evidence an adjudicator will review — even if they never say Consenti or Blocksee. Establishes which terms were in force, who accepted them, and whether that agent was authorized to, then hands the `terms_hash` to escrow (Alkahest / ERC-8183) and the acceptance record to whichever judge the parties chose (GenLayer, Kleros, UMA). Not an escrow instrument, not a payment rail, and not legal advice.
 ---
 
 # Consenti Agreements
@@ -117,7 +117,9 @@ publisher committed to; stop and report it.
 
 `terms_hash` is the SHA-256 of the terms document's RFC 8785 canonical form. A
 conforming publisher serves the canonical form itself, so `curl | shasum -a 256`
-is a complete verification with no Consenti tooling involved.
+is a complete verification with no Consenti tooling involved. That proves the
+document is intact. Whether the directory is the publisher's own is a separate
+question, below.
 
 Two scope rules:
 
@@ -132,6 +134,55 @@ A directory entry may also declare what authority it demands
 whether it accepts routed human signatures (`signature_routing`). Read those
 before building a record, so you learn the counterparty's requirements before
 you have committed to anything. Both are specified; neither is implemented yet.
+
+### Is this directory theirs?
+
+A directory is self-consistent. Swap `terms_ref` and `terms_hash` together and
+the pair still matches — it now points at someone else's document, and every
+check above still passes. The hash answers *is this document intact*. It does
+not answer *is this directory the publisher's*.
+
+A directory may carry a `signature` block that closes the gap:
+
+```json
+"signature": {
+  "algorithm": "ES256",
+  "public_key_ref": "did:web:example.com#terms-key-1",
+  "signature": "k7Hs…"
+}
+```
+
+To check it:
+
+1. Fetch `https://example.com/.well-known/did.json` and find the verification
+   method whose `id` equals `public_key_ref`. The key must be published by the
+   **same domain as the directory**. A `public_key_ref` pointing at another
+   host is not a key binding; it is a redirection, and it should be refused.
+2. Fetch `https://example.com/.well-known/consenti-key-history.json`. Confirm
+   the key's RFC 7638 thumbprint is recorded there, and that the moment you
+   care about falls inside its `valid_from`/`valid_until` window. The question
+   is which key was in force **then** — at acceptance — not which is in force
+   now.
+3. Verify ES256 over the RFC 8785 canonical form of the directory **with the
+   `signature` member removed**, decoding the signature as raw `r||s`
+   (IEEE P-1363), not DER.
+4. Confirm a tampered copy is **rejected**. A verifier that accepts everything
+   also reports success, and nothing else in this list detects that.
+
+Three outcomes, and they are not two:
+
+| | Meaning | What to do |
+|---|---|---|
+| `verified` | The directory is the publisher's, under a key they bind at their own domain | Proceed; carry the result into the evidence bundle |
+| `absent` | No signature block | A finding, not a failure. The directory is still conforming and the hash check still holds — you simply cannot distinguish it from a copy. Record it and proceed if the counterparty is otherwise acceptable |
+| `failed` | A signature is present and does not verify | **Stop.** This is not a missing feature; it is a document asserting an origin it cannot support |
+
+**Status.** The `signature` block is Discovery v0.1. The key documents are
+convention pending the key-binding section of Discovery v0.2. The reference
+verifier does not expose a directory-signature check yet — it is roughly forty
+lines against `node:crypto`, and the four assertions above are the whole
+procedure. `https://blocksee.co/.well-known/agreements.json` is signed, and is
+the worked example.
 
 ### Superseded terms
 
@@ -420,6 +471,11 @@ What a reviewer at layer 6 should receive:
     "terms_url": "https://example.com/.well-known/agreements/tos-v4.json",
     "terms_version": "v4"
   },
+  "directory_signature": {
+    "result": "verified",
+    "key_id": "did:web:example.com#terms-key-1",
+    "in_force_at_acceptance": true
+  },
   "acceptor_hash": "sha256:…",
   "accepted_at": "2026-12-04T12:00:00Z",
   "anchoring": { "method": "evm", "chain_id": "eip155:1",
@@ -436,10 +492,19 @@ none should be implied. The terms document is fetched from `terms_url` and
 checked against `terms_hash` — including when superseded, which is why
 superseded documents stay served.
 
+`directory_signature.result` is `verified`, `absent` or `failed`, per §1. Carry
+it even when it is `absent`: a reviewer reading a bundle with no such field
+cannot tell whether the directory was unsigned or whether nobody looked.
+`in_force_at_acceptance` is the question the key history answers, and it is the
+one that decays — a key valid today may have been retired before the acceptance
+it is being used to support, or issued after it.
+
 ## Handoffs
 
 This skill establishes the record. It does not move funds, hold funds, or decide
-outcomes. Route out at the boundaries:
+outcomes. Route out at the boundaries. Paths below are written as the Internet
+Court package lays them out; read them as protocol names if you are running this
+skill on its own.
 
 | When the deal needs… | Load |
 |---|---|
@@ -449,8 +514,8 @@ outcomes. Route out at the boundaries:
 | The bounded permission itself | `vendored/metamask/smart-accounts-kit/skill.md` — an ERC-7710 delegation is a usable authority source with the strongest historical revocation |
 | Party identity and reputation | `vendored/chaingpt/trustless-agents/SKILL.md` — ERC-8004 identifiers make good `acceptor.identifier` values |
 | Terms exchanged during negotiation, before they are fixed | `vendored/terminalskills/a2a-protocol/SKILL.md` — negotiate there, accept here |
-| An independent verdict on a contested outcome | `integrations/genlayer-intelligent-contracts/SKILL.md` — the evidence bundle above is its input |
-| Turning that verdict into revocation | `integrations/genlayer-erc7710-connector/SKILL.md` |
+| An independent verdict on a contested outcome | **Whichever judge the parties named in the agreement** — the evidence bundle above is its input, and the bundle is the same whoever reads it. GenLayer: `integrations/genlayer-intelligent-contracts/SKILL.md`. Kleros: `vendored/kleros/kleros-create-dispute/SKILL.md`. UMA has no public skill yet. Consenti does not prefer one; a record that only one judge can read is a worse record |
+| Turning that verdict into revocation | `integrations/genlayer-erc7710-connector/SKILL.md` — GenLayer-specific, because the connector is |
 
 Consenti sits upstream of escrow and upstream of payment. If someone reaches for
 it to hold money or decide a dispute, they have the wrong skill.
@@ -468,9 +533,14 @@ it to hold money or decide a dispute, they have the wrong skill.
 - **`unknown` is not `valid`.** Never report a verification as passing because a
   step could not be completed. Say which step was `unknown` and why.
 - **Signatures recorded are not signatures verified, and authority asserted is
-  not authority verified.** Key resolution for `did:web` and other schemes is
-  not built; a publisher that records an acceptance has not thereby validated
-  its signature or the acceptor's authority. Say which was done.
+  not authority verified.** A publisher that records an acceptance has not
+  thereby validated its signature or the acceptor's authority. Say which was
+  done. Note the asymmetry, and do not let one side's progress imply the
+  other's: a **publisher's** directory key can now be resolved and checked
+  (§1), because the publisher binds it at a domain it demonstrably controls. An
+  **acceptor's** key has no such binding — an agent's `did:web` resolves to
+  whatever its own host serves, which is a claim and not a proof. Acceptor key
+  resolution is unbuilt, and a verifier must fail closed on it.
 - **Specified is not shipped.** This protocol has more specified than
   implemented. Check status before representing a capability: today Level 1A
   works for native credentials only, signature routing is a demo, the x402
@@ -491,7 +561,8 @@ it to hold money or decide a dispute, they have the wrong skill.
 
 When designing or executing a terms flow, return:
 
-1. Which terms were discovered, from where, and whether the hash verified.
+1. Which terms were discovered, from where, whether the hash verified, and
+   whether the directory's signature verified, was absent, or failed.
 2. Which entries apply to the intended action, and why.
 3. The authority position: the resulting `authority.status`, the grant and its
    scope, what forced that status — or plainly, that no grant exists.
@@ -506,8 +577,10 @@ When designing or executing a terms flow, return:
 ---
 
 **Protocol:** Consenti Agreement Protocol
-**Specs:** Discovery v0.1 · Privacy Architecture v0.1 · Authority to Accept
-Terms v0.3 · Signature Routing v0.1 · x402 Binding v0.2
+**Specs:** Discovery v0.1 (including the directory `signature` block) · Privacy
+Architecture v0.1 · Authority to Accept Terms v0.3 · Signature Routing v0.1 ·
+x402 Binding v0.2. Key binding — `did.json`, the key history and their validity
+windows — is convention, pending the key-binding section of Discovery v0.2.
 **Schemas:** `agreement-schema-v0.1.json`, `agreement-schema-v0.2.json`,
 `delegation-credential-v0.2.json`, `revocation-list-v0.2.json`
 **Reference verifier:** `@consenti-ai/verifier` 0.3.0 on npm — MIT, no runtime
@@ -519,7 +592,8 @@ primitives.
 **Maintainer:** Consenti / Blocksee (FHBK Technologies, Inc.) — eric@blocksee.co
 
 A live conforming directory is published at
-`https://blocksee.co/.well-known/agreements.json`, with a superseded document
+`https://blocksee.co/.well-known/agreements.json`: signed, with its key at
+`/.well-known/did.json` and its history beside it, and a superseded document
 retained alongside the current one — a worked example of the versioning rule
 above, and verifiable with two curl commands and no Consenti tooling.
 
