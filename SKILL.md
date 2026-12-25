@@ -55,7 +55,7 @@ Resolve those paths before relying on a skill's contents:
   — e.g. `…/main/vendored/genlayer/write-contract/SKILL.md` — or clone the repo
   first. `main` moves, so two runs of the same workflow can load different
   instructions. Whenever the run signs, spends, or delegates authority, replace
-  `main` with a release tag (for example `v0.3.0`) and use the same tag for
+  `main` with a release tag (for example `v0.4.0`) and use the same tag for
   every file you fetch.
 
 Never invent a referenced skill's contents — load the real file (from disk or
