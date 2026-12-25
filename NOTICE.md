@@ -16,7 +16,7 @@ the Internet Court–authored parts (the root `SKILL.md` router and
 | arkhai | [arkhai-io/alkahest](https://github.com/arkhai-io/alkahest) | MIT | Copyright (c) 2026 Arkhai \* | alkahest-developer, alkahest-user |
 | arkhai | [arkhai-io/git-commit-trading](https://github.com/arkhai-io/git-commit-trading) | MIT | Copyright (c) 2026 Arkhai \* | fulfill-git-escrow, make-git-escrow |
 | arkhai | [arkhai-io/natural-language-agreements](https://github.com/arkhai-io/natural-language-agreements) | MIT | Copyright (c) 2026 Arkhai | nla-arbitrate, nla-create, nla-fulfill |
-| blocksee | [consenti-ai/agreement-protocol (copy delivered by the owner, not yet published there)](https://github.com/consenti-ai/agreement-protocol) | MIT | Copyright (c) 2026 FHBK Technologies, Inc. (dba Consenti) | consenti-agreements, consenti-publish-terms |
+| blocksee | [consenti-ai/agreement-protocol](https://github.com/consenti-ai/agreement-protocol) | MIT | Copyright (c) 2026 FHBK Technologies, Inc. (dba Consenti) | consenti-agreements, consenti-publish-terms |
 | bnb-chain | [bnb-chain/bnbchain-skills](https://github.com/bnb-chain/bnbchain-skills) | MIT | Copyright (c) 2025 BNB Chain | bnbchain-mcp |
 | certisyn | [certisyn/genlayer-attestation](https://github.com/certisyn/genlayer-attestation) | LicenseRef-Certisyn-Skill-1.0 | Copyright (c) 2026 Certisyn, Inc. | certisyn-independent-verification |
 | chainbase | [lxcong/web3-data-skill](https://github.com/lxcong/web3-data-skill) | MIT | Copyright (c) 2026 lxcong | web3-data |
