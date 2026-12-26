@@ -1713,6 +1713,21 @@
       "licenseFile": "LICENSE",
       "licenseHolder": "Copyright (c) 2026 ChainGPT"
     },
+    "nullclear-x402-escrow": {
+      "owner": "nullclear",
+      "source": "Nullclear-Protocol/nullclear",
+      "sourceType": "github",
+      "fetch": "git",
+      "sourceCommit": "571a942de242e26fa15909d3d729777a87fbfdb2",
+      "skillPath": "",
+      "entryFile": "SKILL.md",
+      "vendoredPath": "vendored/nullclear/nullclear-x402-escrow",
+      "computedHash": "ac6b27f3736d65b14117f119a6ec92cdc19eb4f65ee974fad5ad39944341ef1f",
+      "fetchedAt": "2026-12-20",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseHolder": "Copyright (c) 2026 Nullclear-Protocol"
+    },
     "yellow-settlement-room": {
       "owner": "yellow",
       "source": "layer-3/nitrolite",
