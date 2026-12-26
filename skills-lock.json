@@ -1638,6 +1638,21 @@
       "licenseFile": "LICENSE",
       "licenseHolder": "Copyright 2024 SendAI"
     },
+    "trucehq": {
+      "owner": "trucehq",
+      "source": "trucehq/truce-agents",
+      "sourceType": "github",
+      "fetch": "skills",
+      "sourceCommit": "eb39fd2d43b1a64970342f4ba7d0b5e517493ef5",
+      "skillPath": "skills/trucehq",
+      "entryFile": "SKILL.md",
+      "vendoredPath": "vendored/trucehq/trucehq",
+      "computedHash": "02dc086e6e1c2caf963b6a49e4e9e95fb277314001abcea40a2189f2cd0f9763",
+      "fetchedAt": "2026-12-24",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseHolder": "Copyright (c) 2026 Truce (trucehq.com)"
+    },
     "trustless-agents": {
       "owner": "chaingpt",
       "source": "ChainGPT-org/chaingpt-claude-skill",

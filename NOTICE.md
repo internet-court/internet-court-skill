@@ -47,6 +47,7 @@ the Internet Court–authored parts (the root `SKILL.md` router and
 | starknet | [keep-starknet-strange/starknet-agentic](https://github.com/keep-starknet-strange/starknet-agentic) | MIT | Copyright (c) 2026 Keep Starknet Strange | starknet-defi, starknet-identity, starknet-js, starknet-wallet |
 | tempo | [tempoxyz/mpp](https://github.com/tempoxyz/mpp) | Apache-2.0 | Copyright 2026 Tempo Contributors | mppx |
 | terminalskills | [TerminalSkills/skills](https://github.com/TerminalSkills/skills) | Apache-2.0 | Copyright 2025 Terminal Skills | a2a-protocol |
+| trucehq | [trucehq/truce-agents](https://github.com/trucehq/truce-agents) | MIT | Copyright (c) 2026 Truce (trucehq.com) | trucehq |
 | yellow | [layer-3/nitrolite](https://github.com/layer-3/nitrolite) | MIT | Copyright (c) 2026 Yellow | yellow-settlement-room |
 
 \* The `LICENSE` file these skills ship with, copied unchanged from upstream,

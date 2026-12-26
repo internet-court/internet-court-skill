@@ -65,7 +65,7 @@ available in this repository today, and it grows as protocols publish.
 ```
 SKILL.md                            Master skill — start here; routes to everything below
 integrations/                       Internet Court connector, adapter & sample skills
-vendored/                           Committed copies of official protocol skills (116 skills, 37 owners)
+vendored/                           Committed copies of official protocol skills (117 skills, 38 owners)
 skills-lock.json                    Per vendored skill: upstream source, pinned commit, hash, license
 NOTICE.md                           Per-component license and copyright manifest for vendored/
 SECURITY.md                         How to report a vulnerability
@@ -115,6 +115,7 @@ Two kinds of content:
 | Intelligent Oracle | `intelligent-oracle` (web-evidence prediction markets) | [intelligentoracle.com/skill.md](https://www.intelligentoracle.com/skill.md) |
 | Tempo | `mppx` (Merchant Payment Protocol) | [tempoxyz/mpp](https://github.com/tempoxyz/mpp) |
 | TerminalSkills | `a2a-protocol` (community — no official A2A skill exists) | [TerminalSkills/skills](https://github.com/TerminalSkills/skills) |
+| TruceHQ | `trucehq` (independent — optional, non-binding mediation before a dispute goes to the chosen judge) | [trucehq/truce-agents](https://github.com/trucehq/truce-agents) |
 
 Pinned upstream commits and hashes per skill: [`skills-lock.json`](skills-lock.json)
 and [`vendored/README.md`](vendored/README.md).
