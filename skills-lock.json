@@ -354,6 +354,21 @@
       "licenseFile": "LICENSE",
       "licenseHolder": "Copyright 2024 SendAI"
     },
+    "bitpont-routes": {
+      "owner": "bitpont",
+      "source": "bitpont/agent-zero-bitpont",
+      "sourceType": "github",
+      "fetch": "git",
+      "sourceCommit": "0e2e2898f93eeb91fb05c2ff1798f7b42d727b91",
+      "skillPath": "skills/bitpont-routes",
+      "entryFile": "SKILL.md",
+      "vendoredPath": "vendored/bitpont/bitpont-routes",
+      "computedHash": "a2f649e2057a52cf15eae181b07045234db85d63462e5d6c3ca07695dab559ae",
+      "fetchedAt": "2026-12-27",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseHolder": "Copyright (c) 2026 Bitpont"
+    },
     "bnbchain-mcp": {
       "owner": "bnb-chain",
       "source": "bnb-chain/bnbchain-skills",
