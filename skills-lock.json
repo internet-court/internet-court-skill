@@ -621,6 +621,21 @@
       "licenseFile": "LICENSE",
       "licenseHolder": "Copyright (c) 2026 Heurist Network"
     },
+    "hol-guard": {
+      "owner": "hol",
+      "source": "hashgraph-online/hol-guard-plugin",
+      "sourceType": "github",
+      "fetch": "skills",
+      "sourceCommit": "dd60d1e00f77dda28050eb9208d56f8b285f02b6",
+      "skillPath": "skills/hol-guard",
+      "entryFile": "SKILL.md",
+      "vendoredPath": "vendored/hol/hol-guard",
+      "computedHash": "9968c067842d892b519e88b53e13da27067a8f758b3961ab101b09fb6f866fc8",
+      "fetchedAt": "2027-01-02",
+      "license": "Apache-2.0",
+      "licenseFile": "LICENSE",
+      "licenseHolder": "Hashgraph Online"
+    },
     "humanode-agentlink": {
       "owner": "humanode",
       "source": "https://agentlink.id/skill.md",
@@ -1384,6 +1399,21 @@
       "licenseFile": "LICENSE",
       "licenseHolder": "Copyright (c) 2026 OpenServ"
     },
+    "plugin-scanner": {
+      "owner": "hol",
+      "source": "hashgraph-online/hol-guard-plugin",
+      "sourceType": "github",
+      "fetch": "skills",
+      "sourceCommit": "dd60d1e00f77dda28050eb9208d56f8b285f02b6",
+      "skillPath": "skills/plugin-scanner",
+      "entryFile": "SKILL.md",
+      "vendoredPath": "vendored/hol/plugin-scanner",
+      "computedHash": "dc76f6bb5733d6e09ae796fae0fe9ea6a4021131ba869e8def6e35fb741cbae0",
+      "fetchedAt": "2027-01-02",
+      "license": "Apache-2.0",
+      "licenseFile": "LICENSE",
+      "licenseHolder": "Hashgraph Online"
+    },
     "pnp-solana": {
       "owner": "pnp",
       "source": "pnp-protocol/solana-skill",
@@ -1502,6 +1532,20 @@
       "license": "MIT",
       "licenseFile": "LICENSE",
       "licenseHolder": "Copyright (c) 2026 QuikNode Inc."
+    },
+    "registry-broker": {
+      "owner": "hol",
+      "source": "https://raw.githubusercontent.com/hashgraph-online/registry-broker-skills/main/SKILL.md",
+      "sourceType": "https",
+      "fetch": "curl",
+      "skillPath": "SKILL.md",
+      "entryFile": "SKILL.md",
+      "vendoredPath": "vendored/hol/registry-broker",
+      "computedHash": "d73f27618879b40552b69d5b2fb6b7c24bed0e79c10d200f9363d5584f42ba11",
+      "fetchedAt": "2027-01-02",
+      "license": "Apache-2.0",
+      "licenseFile": "LICENSE",
+      "licenseHolder": "Copyright 2024 Hashgraph Online"
     },
     "smart-accounts-kit": {
       "owner": "metamask",

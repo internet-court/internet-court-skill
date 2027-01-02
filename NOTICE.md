@@ -25,6 +25,8 @@ the Internet Court–authored parts (the root `SKILL.md` router and
 | dflow | [DFlowProtocol/dflow_phantom-connect-skill](https://github.com/DFlowProtocol/dflow_phantom-connect-skill) | MIT | Copyright (c) 2026 Phantom | dflow-phantom-connect |
 | genlayer | [genlayerlabs/skills](https://github.com/genlayerlabs/skills) | MIT | Copyright (c) 2026 GenLayer Labs | direct-tests, genlayer-cli, genvm-lint, integration-tests, write-contract |
 | heurist | [heurist-network/heurist-mesh-skill](https://github.com/heurist-network/heurist-mesh-skill) | LicenseRef-Permission | Copyright (c) 2026 Heurist Network | heurist-mesh-skill |
+| hol | [hashgraph-online/hol-guard-plugin](https://github.com/hashgraph-online/hol-guard-plugin) | Apache-2.0 | Hashgraph Online | hol-guard, plugin-scanner |
+| hol | [https://raw.githubusercontent.com/hashgraph-online/registry-broker-skills/main/SKILL.md](https://raw.githubusercontent.com/hashgraph-online/registry-broker-skills/main/SKILL.md) | Apache-2.0 | Copyright 2024 Hashgraph Online | registry-broker |
 | humanode | [https://agentlink.id/skill.md](https://agentlink.id/skill.md) | LicenseRef-Permission | Copyright (c) 2026 Humanode | humanode-agentlink |
 | intelligent-oracle | [https://www.intelligentoracle.com/skill.md](https://www.intelligentoracle.com/skill.md) | MIT | Copyright (c) 2026 GenLayer / Internet Court Consortium | intelligent-oracle |
 | jupiter | [jup-ag/agent-skills](https://github.com/jup-ag/agent-skills) | MIT | Copyright (c) 2026 | integrating-jupiter, jupiter-lend, jupiter-swap-migration, jupiter-vrfd |
